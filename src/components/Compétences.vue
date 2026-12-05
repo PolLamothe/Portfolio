@@ -31,7 +31,7 @@ const translations = {
         title: "Mes Compétences",
         categories: {
             "Langages": "Langages",
-            "Backend": "Backend",
+            "Backend": "Backend & DevOps",
             "Frontend": "Frontend",
             "Programmation": "Programmation"
         }
@@ -40,7 +40,7 @@ const translations = {
         title: "My Skills",
         categories: {
             "Langages": "Languages",
-            "Backend": "Backend",
+            "Backend": "Backend & DevOps",
             "Frontend": "Frontend",
             "Programmation": "Programming"
         }
@@ -54,9 +54,9 @@ const translateCategory = (category) => {
 };
 
 const skills = {
-    "Langages":["Javascript","Python","Kotlin","Java","SQL","Golang","C","PHP"],
-    "Backend" : ["NodeJS","MongoDB","Laravel","Docker","SpringBoot","Jenkins"],
-    "Frontend" : ["VueJS","React","JavaFX"],
+    "Langages":["Java","Golang","Python","Kotlin","C","Javascript","SQL","PHP"],
+    "Backend" : ["SpringBoot","NodeJS","Laravel","Docker","Kubernetes","MongoDB","Jenkins","Git"],
+    "Frontend" : ["TypeScript","VueJS","React"],
     "Programmation" : ["MVC","Design Pattern","OOP","Numpy"]
 };
 
@@ -197,42 +197,55 @@ onBeforeUnmount(() => {
     @media screen and (max-width: 700px) {
         h1{
             font-size: 30px;
+            margin-top: 32px;
         }
-        .categorieWrapper{
-            margin-top: 10vw;
-            margin-bottom: 10vw;
-            width: 100%;
-        }
-        .elementWrapper img{
-            width: 10vw;
-            height: 10vw;
-        }
-        .elementWrapper{
-            width: 40%;
-        }
-        .elementDecoration{
-            padding-top: 5vw;
-            padding-bottom: 5vw;
-            height: 100%;
-            top: 50%;
-            width: 110%;
-            left: 50%;
-            transform: translate(-50%,-50%);
-        }
-        .elementsContainer{
-            flex-direction: row;
-            flex-wrap: wrap;
-            display: flex;
-            gap: 3vw;
-            align-items: center;
-            justify-content: center;
-            width: 100%;
+        #globalWrapper{
+            width: 90vw;
+            margin-left: 50%;
+            transform: translateX(-50%);
         }
         .globalWrapper{
-            align-items: center;
+            align-items: stretch;
             display: flex;
             flex-direction: column;
-            width: 80vw;
+            width: 100%;
+            margin-bottom: 24px;
+        }
+        .categorieTitle{
+            font-size: 20px;
+            margin: 8px 0;
+        }
+        .categorieWrapper{
+            margin-top: 12px;
+            margin-bottom: 0;
+            width: 100%;
+        }
+        .elementDecoration{
+            display: none;
+        }
+        .elementsContainer{
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            width: 100%;
+        }
+        .elementWrapper{
+            width: 100%;
+            box-sizing: border-box;
+            border-radius: 16px;
+            padding: 14px 8px;
+            gap: 8px;
+            font-size: 13px;
+            border: 1px solid rgba(255, 124, 119, 0.35);
+        }
+        .elementWrapper p{
+            margin: 0;
+            word-break: break-word;
+        }
+        .elementWrapper img{
+            width: 38px;
+            height: 38px;
+            padding: 6px;
         }
     }
 </style>

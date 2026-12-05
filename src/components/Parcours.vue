@@ -2,7 +2,7 @@
     <div id="studyExperiences" data-aos="fade-left">
         <h1>
             <span>{{ props.language == 'French' ? 'Études' : 'Education'}}</span>
-            <span class="slash">/</span>
+            <span class="slash"> / </span>
             <span class="break"></span>
             <span>{{ props.language == 'French' ? 'Expériences' : 'Experiences'}}</span>
         </h1>
@@ -25,7 +25,7 @@ const props = defineProps(["language"]);
         height: 100vh;
         width: 100vh;
         z-index: -1;
-        background: radial-gradient(62.94% 62.94% at 18.75% 47.07%, rgba(255, 82, 111, 0.5) 0%, rgba(255, 82, 111, 0) 100%) /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */;    
+        background: radial-gradient(62.94% 62.94% at 18.75% 47.07%, rgba(255, 82, 111, 0.5) 0%, rgba(255, 82, 111, 0) 100%);
         top: 50%;
         left: 10vw;
         rotate: 30deg;
@@ -45,24 +45,22 @@ const props = defineProps(["language"]);
     h1{
         color: #FFE2AA;
         font-family: "Climate Crisis", sans-serif;
-        position: absolute;
-        top: 0px;
+        text-align: center;
+        font-size: 40px;
+        margin: 0 0 1vw 0;
     }
     #studyExperiences{
         display: flex;
-        flex-direction: row;
+        flex-direction: column;
         align-items: center;
         position: relative;
-        padding-left: 25vw;
-        padding-top: 5vw;
-        padding-right: 2.5vw;
-        padding-bottom: 2.5vw;
+        padding: 3vw;
         background: rgba(0,0,0,.4);
-        width: fit-content;
-        border-bottom-right-radius: 2vw;
-        border-top-right-radius: 2vw;
-        margin-top: 10vw;
-        gap: 5vw;
+        width: 78vw;
+        border-radius: 2vw;
+        margin: 10vw auto 0 auto;
+        gap: 2.5vw;
+        box-sizing: border-box;
     }
     .slash {
         display: inline;
@@ -76,19 +74,18 @@ const props = defineProps(["language"]);
     @media screen and (max-width: 700px) {
         #studyExperiences{
             flex-direction: column;
+            align-items: center;
             width: 100vw;
-            padding: 0px;
-            padding-top: 20vw;
-            padding-bottom: 10vw;
+            padding: 5vw 0 10vw 0;
             height: fit-content;
             border-radius: 0px;
-            padding-top: 5vw;
+            gap: 6vw;
         }
         h1{
             font-size: 30px;
             width: 100%;
             text-align: center;
-            position: relative;
+            margin-bottom: 0;
         }
         .slash {
             display: none;

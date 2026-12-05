@@ -202,25 +202,45 @@
 
 <style scoped>
     @media screen and (max-width: 700px) {
-        .card{
-            padding-left: 5vw;
-            padding-right: 5vw;
-            border-radius: 8vw;
-        }
-        .activitiesPresentation{
-            width: 80vw;
-        }
         #activitiesWrapper{
             grid-template-columns: 1fr;
-        }   
+            width: 90vw;
+            margin-top: 32px;
+            gap: 0;
+        }
+        .card{
+            padding: 0;
+            border-radius: 20px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .activitiesPresentation{
+            width: 100%;
+            padding: 0 20px 22px 20px;
+            box-sizing: border-box;
+            margin-top: 12px;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+        .activitesNameWrapper{
+            margin-top: 10px;
+            gap: 8px;
+        }
+        .activitesName{
+            font-size: 16px;
+        }
+        .activitesNameDeco{
+            width: 16px;
+        }
         #activitesDeco{
             display: none;
         }
         #activitiesWrapper img{
-            width: 10vw;
+            width: 36px;
+            margin-top: 20px;
         }
         .mobile-spacer{
-            height: 5vh;
+            height: 16px;
         }
     }
 </style>

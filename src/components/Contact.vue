@@ -6,7 +6,7 @@
             <p>{{ element[0] }}</p>
             </div>
         </div>
-        <p>{{props.language == 'French' ? 'Site Web Designé Par' : 'Website Designed By'}} <a href="https://theofriant.framer.website/?utm_source=pol&utm_medium=work&utm_content=sitePol" target="_blank">Théo Friant</a></p>
+        <p>{{props.language == 'French' ? 'Site Web Designé Par' : 'Website Designed By'}} <a href="https://theo-friant.framer.website/?utm_source=pol&utm_medium=work&utm_content=sitePol" target="_blank">Théo Friant</a></p>
     </div>
 </template>
 
@@ -70,18 +70,30 @@
 
 <style scoped>
     @media screen and (max-width: 700px) {
-        .localWrapper{
-            gap: 5vw;
-        }
-        #wrapper img{
-            width: 8vw;
+        #contact{
+            padding: 24px 16px;
+            box-sizing: border-box;
+            margin-top: 32px;
         }
         #wrapper{
             display: flex;
             flex-direction: column;
-            gap: 5vw;
-            margin-bottom: 5vw;
-            padding-top: 5vw;
+            gap: 14px;
+            margin-bottom: 16px;
+            padding-top: 0;
+        }
+        .localWrapper{
+            gap: 10px;
+        }
+        #wrapper img{
+            width: 22px;
+            height: 22px;
+        }
+        p{
+            width: auto;
+            text-align: center;
+            font-size: 15px;
+            margin: 4px 0;
         }
     }
 </style>

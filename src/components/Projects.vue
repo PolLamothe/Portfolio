@@ -101,6 +101,24 @@
                 endDate : new Date()
             },
             {
+                name : "Mini-KVS",
+                img : "MiniKVS",
+                description : "Un moteur de base de données clé-valeur léger et persistant codé entièrement en C, avec table de hachage, sérialisation binaire et interface REPL",
+                stack : ["C","Système","Base de données"],
+                link : "https://github.com/PolLamothe/Mini-KVS",
+                startDate : new Date(2026,1),
+                endDate : new Date(2026,3)
+            },
+            {
+                name : "PolyHash",
+                img : "PolyHash",
+                description : "Résolution du problème « Traffic Signaling » du Google Hash Code 2021 : simulation de trafic et optimisation algorithmique des feux tricolores en Python",
+                stack : ["Python","Algorithmie","Équipe"],
+                link : "https://github.com/PolLamothe/PolyHash",
+                startDate : new Date(2025,10),
+                endDate : new Date(2026,0)
+            },
+            {
                 name : "PolyRide",
                 img : "PolyRide",
                 description : "Un site de covoiturage entre étudiant réalisé dans le cadre de mes études à Polytech Nantes",
@@ -173,15 +191,6 @@
                 endDate : new Date(2024,0),
             },
             {
-                name : "Air-PC",
-                img : "AIRPC",
-                description : "Un site web vitrine victif de vente d'ordinateur",
-                stack : ["HTML/CSS"],
-                link : "https://pollamothe.github.io/AIR-PC/",
-                startDate : new Date(2023,9),
-                endDate : new Date(2023,9),
-            },
-            {
                 name : "PolyUno",
                 img : "PolyUno",
                 description : "Un jeu Uno fonctionnant en réseau de façon décentralisé",
@@ -202,6 +211,24 @@
                 endDate : new Date()
             },
             {
+                name : "Mini-KVS",
+                img : "MiniKVS",
+                description : "A lightweight, persistent key-value store written entirely in C, featuring a hash map, binary serialization, and a REPL interface",
+                stack : ["C","Systems","Database"],
+                link : "https://github.com/PolLamothe/Mini-KVS",
+                startDate : new Date(2026,1),
+                endDate : new Date(2026,3)
+            },
+            {
+                name : "PolyHash",
+                img : "PolyHash",
+                description : "Solution to the Google Hash Code 2021 'Traffic Signaling' problem: traffic simulation and algorithmic optimization of traffic light schedules in Python",
+                stack : ["Python","Algorithms","Team"],
+                link : "https://github.com/PolLamothe/PolyHash",
+                startDate : new Date(2025,10),
+                endDate : new Date(2026,0)
+            },
+            {
                 name : "PolyRide",
                 img : "PolyRide",
                 description : "A carpooling website for students created as part of my studies at Polytech Nantes",
@@ -215,7 +242,7 @@
                 img : "Laurelin",
                 description : "An e-commerce site for a fictional brand",
                 stack : ["PHP/Laravel","HTML/CSS","JS/VueJS","SQL","Team"],
-                link : "https://github.com/PolLamothe/Laurelin",
+                link : "https://pollamothe.fr/Laurelin",
                 startDate : new Date(2024,11),
                 endDate : new Date(2025,0)
             },
@@ -263,15 +290,6 @@
                 link : "https://github.com/PolLamothe/Quadtree",
                 startDate : new Date(2023,9),
                 endDate : new Date(2024,0)
-            },
-            {
-                name : "Air-PC",
-                img : "AIRPC",
-                description : "A fictional showcase website for computer sales",
-                stack : ["HTML/CSS"],
-                link : "https://pollamothe.github.io/AIR-PC/",
-                startDate : new Date(2023,9),
-                endDate : new Date(2023,9)
             },
             {
                 name : "PolyUno",
@@ -402,36 +420,90 @@
 
 <style scoped>
     @media screen and (max-width: 700px) {
-        .stackWrapper p{
-            margin-top: 0px;
-            margin-bottom: 0px;
-            padding: 2vw;
+        #projects{
+            margin-top: 32px;
+        }
+        h1{
+            font-size: 30px;
+        }
+        .titleWrapper{
+            gap: 16px;
+        }
+        .titleWrapper button {
+            padding: 10px !important;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .titleWrapper button img{
+            width: 22px;
+            height: 22px;
+        }
+        #slider{
+            width: 92vw;
+            margin-top: 16px;
+        }
+        .splideElement{
+            border-radius: 20px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            width: 92vw !important;
+            box-sizing: border-box;
+            gap: 12px;
+        }
+        .nameWrapper{
+            margin-bottom: 0;
+        }
+        .projectName{
+            font-size: 20px;
+        }
+        .splideElement img{
+            width: 100%;
+            border-radius: 12px;
+        }
+        .projectDescription{
+            font-size: 15px;
+            line-height: 1.45;
+            margin: 0;
+            color: rgba(255, 255, 255, 0.78);
+        }
+        .secondWrapper{
+            flex-direction: column;
+            width: 100%;
+            gap: 14px;
+            align-items: stretch;
         }
         .stackWrapper{
             display: flex;
             flex-direction: row;
             flex-wrap: wrap;
-            gap: 3vw;
+            gap: 8px;
         }
-        .splideElement img{
+        .stackWrapper p{
+            margin: 0;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 13px;
+        }
+        .imageWrapper{
             width: 100%;
-        }
-        .splideElement{
-            border-radius: 5vw;
-            padding: 5vw;
             display: flex;
-            flex-direction: column;
-            align-items: center;
-            width: 90vw!important;
+            justify-content: center;
         }
-        #slider{
-            width: 90vw;
+        .imageWrapper a{
+            width: 100%;
+            text-decoration: none;
         }
-        .titleWrapper button {
-            padding: 3vw;
-        }
-        .titleWrapper button img{
-            width: 8vw;
+        .imageWrapper button{
+            visibility: visible;
+            position: static;
+            transform: none;
+            width: 100%;
+            padding: 12px 20px;
+            border-radius: 999px;
+            font-size: 16px;
         }
     }
 </style>

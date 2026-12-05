@@ -1,13 +1,18 @@
 <template>
     <div id="wrapper">
-        <img src="/img/exp/sac.svg" id="icon">
-        <div v-for="(item, key, index) in currentData" class="itemWrapper" data-aos="fade-up" :data-aos-delay="index * 200">
-            <p class="date">{{item.date}}</p>
-            <div style="display: flex; flex-direction: row">
-                <p class="name">{{item.name}}</p>
-                <img :src="'/img/exp/'+item.image">
+        <div class="sectionHeader">
+            <img src="/img/exp/sac.svg" id="icon">
+            <p class="sectionTitle">{{ props.language == 'French' ? 'Expériences' : 'Experiences' }}</p>
+        </div>
+        <div class="itemsList">
+            <div v-for="(item, key, index) in currentData" class="itemWrapper" data-aos="fade-up" :data-aos-delay="index * 150">
+                <p class="date">{{item.date}}</p>
+                <div class="titleRow">
+                    <p class="name">{{item.name}}</p>
+                    <img :src="'/img/exp/'+item.image">
+                </div>
+                <p class="description">{{item.description}}</p>
             </div>
-            <p class="description">{{item.description}}</p>
         </div>
     </div>
 </template>
@@ -18,42 +23,54 @@
 
     const data = {
         French: {
+            "KodeMed" : {
+                "date" : "Juin 2026 - Août 2026",
+                "description" : "Conception et déploiement d'un moteur de recherche médical multilingue (Apache Lucene, Java 21 / Spring Boot, PostgreSQL, Kubernetes).",
+                "name" : "Stagiaire Développeur Java — KodeMed AG",
+                "image" : "kodemed.png"
+            },
             "CDD" : {
-                "date" : "Juil 2025 - Aout 2025 - 6 semaines",
-                "description" : "Maintien et approfondissement des missions réalisées durant mon stage.",
-                "name" : "CDD - Développeur",
+                "date" : "Juillet 2025",
+                "description" : "Maintien et approfondissement des missions réalisées durant le stage sur le système de suivi agricole.",
+                "name" : "Développeur Logiciel (CDD) — Mieres IT",
                 "image" : "mieres.jpg"
             },
             "Stage" : {
-                "date" : "avril 2025 - juin 2025 - 10 semaines",
-                "description" : "Participation à la refonte technologique d’un système de suivi d’équipements agricoles",
-                "name" : "Stagiaire - Développeur",
+                "date" : "Avril 2025 - Juin 2025",
+                "description" : "Modernisation d'un système d'irrigation (serveur GPRS en Golang), refonte Prestashop (Docker) et microservices Spring Boot / React.",
+                "name" : "Stagiaire Développeur Logiciel & Web — Mieres IT",
                 "image" : "mieres.jpg"
             },
             "Freelance" : {
-                "date" : "juillet 2024 - 1 mois",
-                "description" : "Création d’ un programme de contrôle d’ un bot d’achat et de vente d’objets virtuels.",
-                "name" : "Freelance",
+                "date" : "Juillet 2024",
+                "description" : "Conception d'un programme autonome de contrôle pour un bot d'achat/vente d'objets virtuels (NodeJS, TypeScript).",
+                "name" : "Développeur Freelance NodeJS",
                 "image" : "js.png"
             }
         },
         English: {
+            "KodeMed" : {
+                "date" : "June 2026 - August 2026",
+                "description" : "Design and deployment of a multilingual medical search engine (Apache Lucene, Java 21 / Spring Boot, PostgreSQL, Kubernetes).",
+                "name" : "Java Developer Intern — KodeMed AG",
+                "image" : "kodemed.png"
+            },
             "CDD" : {
-                "date" : "Jul 2025 - Aug 2025 - 6 weeks",
-                "description" : "Maintenance and deepening of the missions carried out during my internship.",
-                "name" : "Fixed-term contract - Developer",
+                "date" : "July 2025",
+                "description" : "Maintenance and extension of the agricultural tracking system developed during the internship.",
+                "name" : "Software Developer (Fixed-term) — Mieres IT",
                 "image" : "mieres.jpg"
             },
             "Stage" : {
-                "date" : "April 2025 - June 2025 - 10 weeks",
-                "description" : "Participation in the technological redesign of an agricultural equipment tracking system",
-                "name" : "Intern - Developer",
+                "date" : "April 2025 - June 2025",
+                "description" : "Modernization of an irrigation system (Golang GPRS server), Prestashop redesign (Docker), and Spring Boot / React microservices.",
+                "name" : "Software & Web Developer Intern — Mieres IT",
                 "image" : "mieres.jpg"
             },
             "Freelance" : {
-                "date" : "July 2024 - 1 month",
-                "description" : "Creation of a control program for a virtual item buying and selling bot.",
-                "name" : "Freelance",
+                "date" : "July 2024",
+                "description" : "Design of an autonomous control program for a virtual item trading bot (NodeJS, TypeScript).",
+                "name" : "Freelance NodeJS Developer",
                 "image" : "js.png"
             }
         }
@@ -63,77 +80,116 @@
 </script>
 
 <style scoped>
-    .itemWrapper div{
+    .sectionHeader{
+        display: flex;
+        flex-direction: row;
         align-items: center;
-        gap: 1vw    ;
+        gap: 0.8vw;
+        margin-bottom: 1.5vw;
+    }
+    .sectionTitle{
+        color: #FFE2AA;
+        font-size: 22px;
+        margin: 0;
+        font-weight: bold;
+    }
+    .titleRow{
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1vw;
     }
     .date{
         color: rgba(255,255,255,.75);
-        margin-top: 0px;
+        margin: 0 0 0.4vw 0;
+        font-size: 14px;
     }
     .name{
         color: white;
+        margin: 0;
+        font-weight: bold;
+        font-size: 17px;
     }
     .description{
         width: 100%;
         text-align: justify;
         color: rgba(255,255,255,.75);
+        margin: 0.6vw 0 0 0;
+        line-height: 1.45;
     }
     .itemWrapper{
         display: flex;
         flex-direction: column;
         border-left: solid 2px white;
-        padding-left: 1vw;
-        margin-top: 1.5vw;
         transition: transform 0.3s ease, background-color 0.3s ease;
-        padding: 1vw;
-        border-radius: 0.5vw;
+        padding: 1.2vw;
+        border-radius: 0.6vw;
+        background-color: rgba(0, 0, 0, 0.15);
     }
     .itemWrapper:hover {
-        transform: translateX(10px);
+        transform: translateY(-4px);
         background-color: rgba(255, 255, 255, 0.1);
     }
     .itemWrapper img{
         width: 2.5vw;
+        height: 2.5vw;
+        object-fit: contain;
         background-color: white;
         border-radius: .5vw;
+        flex-shrink: 0;
     }
     #wrapper{
         background: rgb(117, 41, 49);
-        width: fit-content;
-        padding: 1vw;
-        border-radius: 1vw;
-        width: 25vw;
+        display: flex;
+        flex-direction: column;
+        padding: 2vw;
+        border-radius: 1.2vw;
+        width: 100%;
+        box-sizing: border-box;
+    }
+    .itemsList{
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.5vw;
     }
     #icon{
-        width: 1.5vw;
+        width: 1.8vw;
         background-color: #FFE2AA;
         border-radius: 50%;
-        padding: .2vw;
+        padding: .3vw;
         color: #5A303E;
     }
 </style>
 
 <style scoped>
     @media screen and (max-width: 700px) {
+        .sectionHeader{
+            gap: 3vw;
+            margin-bottom: 4vw;
+        }
+        .itemsList{
+            grid-template-columns: 1fr;
+            gap: 4vw;
+        }
         .itemWrapper{
-            padding-left: 5vw;
-            margin-top: 3vw;
+            padding: 4vw;
+            border-radius: 3vw;
         }
         .itemWrapper img{
-            width: 20vw;
-            border-radius: 3vw;
-        
+            width: 12vw;
+            height: 12vw;
+            border-radius: 2vw;
         }
         #wrapper{
-            width: 80vw;
+            width: 90vw;
             padding: 5vw;
             height: fit-content;
             border-radius: 5vw;
         }
         #icon{
-            width: 10vw;
-            padding: 1vw;
+            width: 8vw;
+            padding: 1.2vw;
         }
     }
 </style>

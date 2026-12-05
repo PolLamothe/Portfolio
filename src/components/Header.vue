@@ -11,10 +11,26 @@
                 :class="{ active: currentSection == idTable[button] }"
                 >{{ button }}</a>
         </div>
-        <button id="ukButton" @click="language == 'French' ? language = 'English' : language = 'French'">
-            <img :src="language == 'French' ? '/img/UK.png' : '/img/france.png'">
-            <p>{{language == 'French' ? 'English' : 'Français'}}</p>
-        </button>
+        <div class="mobileActions">
+            <button id="ukButton" @click="language == 'French' ? language = 'English' : language = 'French'">
+                <img :src="language == 'French' ? '/img/UK.png' : '/img/france.png'">
+                <p>{{language == 'French' ? 'English' : 'Français'}}</p>
+            </button>
+            <button id="menuToggle" @click="mobileMenuOpen = !mobileMenuOpen" aria-label="Menu">
+                <span :class="{ open: mobileMenuOpen }"></span>
+                <span :class="{ open: mobileMenuOpen }"></span>
+                <span :class="{ open: mobileMenuOpen }"></span>
+            </button>
+        </div>
+        <div v-if="mobileMenuOpen" id="mobileMenu">
+            <a
+                :href="'#' + idTable[button]"
+                v-for="(button, index) in allButton[language]"
+                :key="'m-' + index"
+                :class="{ active: currentSection == idTable[button] }"
+                @click="mobileMenuOpen = false"
+            >{{ button }}</a>
+        </div>
     </header>
 </template>
 
@@ -24,6 +40,7 @@
     const props = defineProps(["currentSection","language"]);
     const emit = defineEmits(['changeLanguage']);
     const language = ref("French")
+    const mobileMenuOpen = ref(false)
 
     watch(language, (newVal) => {
         emit('changeLanguage', newVal);
@@ -148,6 +165,16 @@
         padding-bottom: .5vw;
     }
 
+    .mobileActions {
+        display: flex;
+        align-items: center;
+    }
+    #menuToggle {
+        display: none;
+    }
+    #mobileMenu {
+        display: none;
+    }
     .active{
         color: white;
     }
@@ -155,26 +182,99 @@
 
 <style scoped>
     @media screen and (max-width: 700px) {
+        header {
+            width: 92vw;
+            top: 14px;
+            margin-bottom: 0;
+            justify-content: space-between;
+            padding: 8px 14px;
+            background-color: rgba(0, 0, 0, .55);
+            backdrop-filter: blur(15px);
+            border-radius: 999px;
+            box-sizing: border-box;
+        }
         #headerWrapper{
             display: none;
         }
         #logo{
-            height: 10vw;
-            margin-right: 4vw;
-            display: none;
+            height: 36px;
+            margin-right: 0;
+            display: block;
+        }
+        .mobileActions {
+            gap: 10px;
         }
         #ukButton img{
-            width: 10vw;
-            height: 10vw;
+            width: 22px;
+            height: 22px;
             border-radius: 50%;
         }
+        #ukButton p{
+            font-size: 14px;
+        }
         #ukButton{
-            border-radius: 10vw;
-            gap: 2vw;
-            padding-top: .5vw;
-            padding-bottom: .5vw;
-            padding-right: 2vw;
-            margin-left: 4vw;
+            border-radius: 999px;
+            border-width: 2px;
+            gap: 6px;
+            padding: 4px 10px 4px 5px;
+            margin-left: 0;
+        }
+        #menuToggle {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 5px;
+            width: 36px;
+            height: 36px;
+            padding: 6px;
+            background: rgba(255, 255, 255, 0.12);
+            border: none;
+            border-radius: 50%;
+            align-items: center;
+        }
+        #menuToggle span {
+            display: block;
+            width: 18px;
+            height: 2px;
+            background-color: white;
+            border-radius: 2px;
+            transition: transform 0.25s ease, opacity 0.25s ease;
+        }
+        #menuToggle span.open:nth-child(1) {
+            transform: translateY(7px) rotate(45deg);
+        }
+        #menuToggle span.open:nth-child(2) {
+            opacity: 0;
+        }
+        #menuToggle span.open:nth-child(3) {
+            transform: translateY(-7px) rotate(-45deg);
+        }
+        #mobileMenu {
+            display: flex;
+            flex-direction: column;
+            position: absolute;
+            top: calc(100% + 10px);
+            left: 0;
+            width: 100%;
+            background: rgba(15, 15, 20, 0.92);
+            backdrop-filter: blur(18px);
+            border-radius: 20px;
+            padding: 12px;
+            gap: 6px;
+            box-sizing: border-box;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+        }
+        #mobileMenu a {
+            font-size: 17px;
+            padding: 10px 16px;
+            border-radius: 12px;
+            text-align: center;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        #mobileMenu a.active {
+            background: rgba(255, 140, 108, 0.25);
+            color: #FFE2AA;
         }
     }
 </style>

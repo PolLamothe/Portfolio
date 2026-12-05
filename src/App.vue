@@ -17,6 +17,7 @@
     <div ref="projectsSection">
         <Projects :language="languageValue"></Projects>
     </div>
+    <BeyondCode :language="languageValue"></BeyondCode>
     <Contact :language="languageValue"></Contact>
 </template>
 
@@ -29,6 +30,7 @@
     import Parcours from "./components/Parcours.vue"
     import Compétences from "./components/Compétences.vue"
     import Projects from "./components/Projects.vue"
+    import BeyondCode from "./components/BeyondCode.vue"
     import Contact from "./components/Contact.vue"
     import AOS from 'aos';
     import 'aos/dist/aos.css';

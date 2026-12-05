@@ -33,12 +33,12 @@
 
     const texts = {
         French: {
-            description: "Je suis un passionné d’informatique de 19 ans. Depuis mes débuts à 15 ans, je ne cesse d’apprendre, d’expérimenter et de progresser dans ce domaine qui me motive chaque jour.",
+            description: "Je suis un passionné d’informatique de 20 ans. Depuis mes débuts à 15 ans, je ne cesse d’apprendre, d’expérimenter et de progresser dans ce domaine qui me motive chaque jour.",
             cv: "CV",
             contact: "Contact"
         },
         English: {
-            description: "I am a 19-year-old computer science enthusiast. Since starting at 15, I never stopped learning, experimenting, and progressing in this field that drives me every day.",
+            description: "I am a 20-year-old computer science enthusiast. Since starting at 15, I never stopped learning, experimenting, and progressing in this field that drives me every day.",
             cv: "CV",
             contact: "Contact"
         }
@@ -270,79 +270,109 @@
 
 <style scoped>
     @media screen and (max-width: 700px) {
-        #linkWrapper button img{
-            height: 10vw;
+        #accueil{
+            flex-direction: column;
+            width: 90vw;
+            margin-top: 28px;
+            gap: 20px;
+            align-items: stretch;
         }
-        #linkWrapper button{
-            width: 50vw;
-            height: 10vw;
-            border-radius: 5vw;
+        #textWrapper{
+            display: flex;
+            flex-direction: column;
+            background-color: rgba(0,0,0,.45);
+            padding: 24px 20px;
+            border-radius: 20px;
+            backdrop-filter: blur(12px);
+            float: none;
+            width: 100%;
+            box-sizing: border-box;
+            z-index: 10;
         }
-        #linkWrapper{
-            padding: 4vw;
-            border-radius: 4vw;
-            gap: 3vw;
+        #prenom{
+            font-size: clamp(32px, 10vw, 46px);
+            width: auto;
+        }
+        #nom{
+            font-size: clamp(34px, 11vw, 48px);
+            width: auto;
+            margin-bottom: 12px;
+        }
+        #textWrapper .description{
+            font-weight: lighter;
+            font-size: 16px;
+            line-height: 1.5;
+            width: 100%;
+            min-height: 5.5em;
+            margin: 0 0 20px 0;
+        }
+        #buttonWrapper{
+            gap: 12px;
+            border-radius: 999px;
+            padding: 6px;
+            margin: 0 auto;
+            transform: none;
+        }
+        #buttonWrapper button{
+            font-size: 16px;
+            padding: 10px 24px;
+            border-radius: 999px;
+        }
+        #buttonContact::before {
+            border-radius: 999px;
         }
         #rightWrapper{
-            left: 0px;
-            top: 0px;
-            margin-top: -15vh;
+            padding-top: 0;
+            margin-top: 0;
+            width: 100%;
+            left: 0;
+            top: 0;
+        }
+        #linkWrapper{
+            flex-direction: row;
+            justify-content: space-between;
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px;
+            border-radius: 18px;
+            gap: 8px;
+        }
+        #linkWrapper button{
+            flex: 1;
+            min-width: 0;
+            width: auto;
+            min-height: 44px;
+            height: 44px;
+            border-radius: 999px;
+            font-size: 14px;
+            justify-content: center;
+            gap: 8px;
+            padding: 0 10px;
+        }
+        #linkWrapper button p{
+            position: static;
+            transform: none;
+            margin: 0;
+            font-size: 14px;
+        }
+        #linkWrapper button img{
+            height: 22px;
+            width: 22px;
         }
         #circle1{
             height: 20vw;
             width: 20vw;
-            top: -35vw;
+            top: -12vw;
+            left: 4vw;
         }
         #circle2{
-            height: 20vw;
-            width: 20vw;
-            top: 0px;
+            height: 18vw;
+            width: 18vw;
+            top: -4vw;
+            right: 4vw;
         }
         .circle{
             z-index: -1;
         }
-        #prenom{
-            font-size: 50px;
-        }
-        #nom{
-            font-size: 50px;
-        }
-        #textWrapper{
-            background-color: rgba(0,0,0,.5);
-            padding: 5vw;
-            border-radius: 5vw;
-            backdrop-filter: blur(10px);
-            float: right;
-            width: 80vw;
-            z-index: 10;
-        }
-        #textWrapper p{
-            font-weight: lighter;
-            width: 90%;
-        }
-        #buttonWrapper{
-            gap: 8vw;
-            border-radius: 7vw;
-            padding: 2vw;
-            margin-left: 50%;
-            transform: translateX(-50%);
-        }
-        #buttonWrapper button{
-            font-size:20px;
-            padding: 3vw 6vw 3vw 6vw;
-            border-radius: 6vw;
-        }
-        #buttonContact::before {
-            border-radius: 6vw;
-        }
-        #accueil{
-            flex-direction: column;
-            margin-top: 12vw;
-        }
     }
-     @media screen and (max-width: 375px) {
-        #nom{
-            font-size: 40px;
-        }
-     }
 </style>
