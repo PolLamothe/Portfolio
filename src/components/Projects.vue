@@ -1,68 +1,91 @@
 <template>
-    <div id="projects">
-        <div class="titleWrapper">
-            <button @click="go('<')" :style="{'padding-right' : isMobile ? '4vw' : '.7vw'}"><img src="/img/arrow.svg" style="transform: rotate(180deg);"></button>
-            <h1>{{ currentContent.title }}</h1>
-            <button @click="go('>')" :style="{'padding-left' : isMobile ? '4vw' : '.7vw'}"><img src="/img/arrow.svg"></button>
-        </div>
-        <Splide id="slider" ref="splide" data-splide='{"gap":"5vw","arrows": false, "type": "loop"}' :key="key">
-                <SplideSlide class="splideElement" v-for="project in currentProjects">
-                    <div class="nameWrapper">
-                        <p class="projectName">{{ project.name }}</p>
+    <section id="projects">
+        <h1>{{ currentContent.title }}</h1>
+        <div class="projectsGrid">
+            <a
+                v-for="(project, index) in currentProjects"
+                :key="project.img"
+                :href="project.link"
+                target="_blank"
+                rel="noopener noreferrer"
+                :ref="el => setCardRef(el, index)"
+                class="projectCard"
+                :class="{ visible: visibleCards[index] }"
+            >
+                <img
+                    :src="'/img/project/' + project.img + '.png'"
+                    :alt="project.name"
+                    class="cardBg"
+                    loading="lazy"
+                >
+                <div class="cardOverlay"></div>
+                <div class="cardTop">
+                    <span class="stackPill">{{ project.stack.join(' - ') }}</span>
+                </div>
+                <div class="cardContent">
+                    <div class="titleGroup">
+                        <h2 class="projectName">{{ project.name }}</h2>
                         <p class="projectDate">{{ formatDate(project.startDate, project.endDate) }}</p>
                     </div>
-                    <img v-if="isMobile" :src="'/img/project/'+project.img+'.png'">
                     <p class="projectDescription">{{ project.description }}</p>
-                    <div class="secondWrapper">
-                        <div class="stackWrapper">
-                            <p v-for="element in project.stack">{{ element }}</p>
-                        </div>
-                        <div class="imageWrapper">
-                            <a :href="project.link" target="_blank"><button>{{ currentContent.button }}</button></a>
-                            <img v-if="!isMobile" :src="'/img/project/'+project.img+'.png'">
-                        </div>
-                    </div>
-                </SplideSlide>
-        </Splide>
-    </div>
+                </div>
+            </a>
+        </div>
+    </section>
 </template>
 
 <script setup>
-    import '@splidejs/splide/dist/css/splide.min.css';
-    import { ref, computed, onMounted, onUnmounted } from 'vue';
+    import { ref, computed, onMounted, onBeforeUnmount } from 'vue';
 
     const props = defineProps(["language"]);
 
-    const splide = ref();
-    
-    const go = (direction) => {
-        if (splide.value) {
-            splide.value.go(direction);
+    const cardRefs = ref([]);
+    const visibleCards = ref({});
+    let observer = null;
+    const revealTimers = [];
+
+    const setCardRef = (el, index) => {
+        if (el) {
+            cardRefs.value[index] = el;
         }
     };
 
-    const isMobile = ref(window.innerWidth <= 700);
-
-    const checkWidth = () => {
-        isMobile.value = window.innerWidth <= 700;
-    };
-
     onMounted(() => {
-        window.addEventListener('resize', checkWidth);
+        observer = new IntersectionObserver(
+            (entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        const idx = Number(entry.target.dataset.index);
+                        observer.unobserve(entry.target);
+                        const timer = setTimeout(() => {
+                            visibleCards.value = { ...visibleCards.value, [idx]: true };
+                        }, (idx % 3) * 80);
+                        revealTimers.push(timer);
+                    }
+                });
+            },
+            { threshold: 0.1 }
+        );
+
+        cardRefs.value.forEach((el, idx) => {
+            if (el) {
+                el.dataset.index = idx;
+                observer.observe(el);
+            }
+        });
     });
 
-    onUnmounted(() => {
-        window.removeEventListener('resize', checkWidth);
+    onBeforeUnmount(() => {
+        if (observer) observer.disconnect();
+        revealTimers.forEach((timer) => clearTimeout(timer));
     });
 
     const content = {
         French: {
-            title: "Projets",
-            button: "En savoir plus"
+            title: "Projets"
         },
         English: {
-            title: "Projects",
-            button: "Learn more"
+            title: "Projects"
         }
     };
 
@@ -70,20 +93,21 @@
         return content[props.language] || content.French;
     });
 
+    const capitalize = (str) => str ? str.charAt(0).toUpperCase() + str.slice(1) : "";
+
     const formatDate = (start, end) => {
         if (!start || !end) return "";
         const options = { month: 'short', year: 'numeric' };
         const locale = props.language === 'French' ? 'fr-FR' : 'en-US';
-        
-        const startStr = start.toLocaleDateString(locale, options);
-        
-        // Check if end is "now" (same as current date approximately)
+
+        const startStr = capitalize(start.toLocaleDateString(locale, options));
+
         const now = new Date();
         const isNow = end.getFullYear() === now.getFullYear() && end.getMonth() === now.getMonth();
-        
-        const endStr = isNow 
-            ? (props.language === 'French' ? 'Aujourd\'hui' : 'Present')
-            : end.toLocaleDateString(locale, options);
+
+        const endStr = isNow
+            ? (props.language === 'French' ? "Aujourd'hui" : 'Present')
+            : capitalize(end.toLocaleDateString(locale, options));
 
         if (startStr === endStr && !isNow) return startStr;
         return `${startStr} - ${endStr}`;
@@ -94,7 +118,7 @@
             {
                 name : "Réseaux de neurones artificiels",
                 img : "IADetecteurDeNombre",
-                description : "Un projet de création d'lA from scratch avec diverses implémentations dans du machine learning",
+                description : "Un projet de création d'IA from scratch avec diverses implémentations dans du machine learning",
                 stack : ["Python","IA","Math"],
                 link : "https://pollamothe.fr/IA",
                 startDate : new Date(2024,8),
@@ -121,7 +145,7 @@
             {
                 name : "PolyRide",
                 img : "PolyRide",
-                description : "Un site de covoiturage entre étudiant réalisé dans le cadre de mes études à Polytech Nantes",
+                description : "Un site de covoiturage entre étudiants réalisé dans le cadre de mes études à Polytech Nantes",
                 stack : ["NodeJS","ReactJS","Scrum","MongoDB"],
                 link : "https://pollamothe.fr/polyride/",
                 startDate : new Date(2025,10),
@@ -139,7 +163,7 @@
             {
                 name : "Simulateur de collisions",
                 img : "PhysicSimulator",
-                description : "Un similateur de collisions codé en Javascript",
+                description : "Un simulateur de collisions codé en Javascript",
                 stack : ["JS","HTML/CSS","Math"],
                 link : "https://pollamothe.github.io/Collision-Simulator/",
                 startDate : new Date(2025,8),
@@ -193,7 +217,7 @@
             {
                 name : "PolyUno",
                 img : "PolyUno",
-                description : "Un jeu Uno fonctionnant en réseau de façon décentralisé",
+                description : "Un jeu Uno fonctionnant en réseau de façon décentralisée",
                 stack : ["Python","Réseaux","Équipe"],
                 link : "https://github.com/PolLamothe/PolyUno",
                 startDate : new Date(2024,4),
@@ -256,6 +280,15 @@
                 endDate : new Date(2025,8)
             },
             {
+                name : "Kiwi Movie",
+                img : "KiwiMovie",
+                description : "An Android mobile application for browsing movies via the TMDB API",
+                stack : ["Kotlin"],
+                link : "https://github.com/PolLamothe/KiwiMovie",
+                startDate : new Date(2025,2),
+                endDate : new Date(2025,4)
+            },
+            {
                 name : "Villa Loch Crenn",
                 img : "LochCrenn",
                 description : "A showcase website for a seasonal house rental",
@@ -309,201 +342,207 @@
 </script>
 
 <style scoped>
-    .imageWrapper:hover img{
-        filter: blur(5px);
-    }
-    .imageWrapper:hover button{
-        visibility: visible;
-    }
-    .imageWrapper button{
-        visibility: hidden;
-        position: absolute;
-        color: white;
-        background-color: #FF8C6C;
-        border: none;
-        border-radius: 2vw;
-        font-size: 18px;
-        padding: .5vw;
-        cursor: pointer;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%,-50%);
-        z-index: 1;
-    }
-    .imageWrapper{
-        position: relative;
-    }
-    .titleWrapper button img{
-        filter: invert(100%);
-        width: 1vw;
-    }
-    .titleWrapper button{
-        background: rgba(0,0,0,.5);
-        height: fit-content;
-        padding: .5vw;
-        border-radius: 50%;
-        border: none;
-        cursor: pointer;
-    }
-    .titleWrapper{
-        display: flex;
-        flex-direction: row;
-        align-items: center;
-        gap: 2vw;
-    }
-    .secondWrapper{
-        display: flex;
-        flex-direction: row;
-        gap: 5vw;
-        width: fit-content;
-    }
-    .stackWrapper p{
-        color: white;
-        background-color: #FF8C6C;
-        padding: .5vw;
-        width: fit-content;
-        border-radius: 1vw;
-        padding-left: 1vw;
-        padding-right: 1vw
-    }
-    .splideElement img{
-        width: 30vw;
-        aspect-ratio: 16/9;
-        object-fit: cover;
-        transition: .3s;
-    }
-    .splideElement{
-        background-color: rgba(0,0,0,.4);
-        padding: 2vw;
-        border-radius: 1vw;
-        width: 50vw!important;
-    }
-    .projectDescription{
-        color: gray;
-        font-size: 18px;
-        width: 100%;
-    }
-    .projectName{
-        color: white;
-        margin-top: 0px;
-        margin-bottom: 0px;
-        font-size: 24px;
-        width: fit-content;
-    }
-    .projectDate {
-        color: #FF8C6C;
-        font-size: 14px;
-        margin: 0;
-    }
-    .nameWrapper {
+    #projects {
         display: flex;
         flex-direction: column;
-        margin-bottom: 10px;
+        align-items: center;
+        margin-top: 5vw;
+        width: 100%;
+        box-sizing: border-box;
     }
-    h1{
-         color: #FFE2AA;
+
+    h1 {
+        color: #FFE2AA;
         font-family: "Climate Crisis", sans-serif;
         text-align: center;
         font-size: 40px;
+        margin-bottom: 3vw;
     }
-    #slider{
-        width: 80vw;
-        margin-top: 3vw;
+
+    .projectsGrid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: clamp(16px, 1.8vw, 26px);
+        width: 82vw;
+        max-width: 1320px;
+        box-sizing: border-box;
     }
-    #projects{
+
+    .projectCard {
+        position: relative;
         display: flex;
         flex-direction: column;
-        align-items: center;
-        margin-top: 3vw;
+        justify-content: space-between;
+        aspect-ratio: 16 / 10;
+        min-height: 235px;
+        padding: 20px 22px;
+        border-radius: 14px;
+        overflow: hidden;
+        text-decoration: none;
+        box-sizing: border-box;
+        background-color: #121214;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+        opacity: 0;
+        transform: translateY(24px);
+        transition:
+            opacity 0.5s ease,
+            transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+            border-color 0.3s ease,
+            box-shadow 0.3s ease;
     }
-</style>
 
-<style scoped>
+    .projectCard.visible {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .projectCard.visible:hover,
+    .projectCard.visible:focus-visible {
+        transform: translateY(-5px);
+        border-color: rgba(255, 140, 108, 0.65);
+        box-shadow: 0 18px 36px rgba(0, 0, 0, 0.5);
+    }
+
+    .projectCard:focus-visible {
+        outline: 2px solid #FFE2AA;
+        outline-offset: 3px;
+    }
+
+    .cardBg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        z-index: 0;
+        transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .projectCard:hover .cardBg,
+    .projectCard:focus-visible .cardBg {
+        transform: scale(1.06);
+    }
+
+    .cardOverlay {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        background: linear-gradient(
+            180deg,
+            rgba(0, 0, 0, 0.12) 0%,
+            rgba(0, 0, 0, 0.38) 40%,
+            rgba(0, 0, 0, 0.86) 76%,
+            rgba(0, 0, 0, 0.96) 100%
+        );
+        transition: opacity 0.3s ease;
+    }
+
+    .cardTop {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        align-items: flex-start;
+    }
+
+    .stackPill {
+        display: inline-block;
+        background-color: #FF8C6C;
+        color: #ffffff;
+        font-family: "Sansation", sans-serif;
+        font-size: clamp(11.5px, 0.8vw, 13px);
+        line-height: 1.3;
+        padding: 5px 13px;
+        border-radius: 16px;
+        max-width: 100%;
+        box-sizing: border-box;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+    }
+
+    .cardContent {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-top: auto;
+        padding-top: 20px;
+    }
+
+    .titleGroup {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .projectName {
+        color: #ffffff;
+        font-family: "Sansation", sans-serif;
+        font-size: clamp(18px, 1.45vw, 23px);
+        font-weight: 400;
+        line-height: 1.25;
+        margin: 0;
+    }
+
+    .projectDate {
+        color: #FF8C6C;
+        font-size: clamp(11.5px, 0.8vw, 13px);
+        line-height: 1.3;
+        margin: 0;
+    }
+
+    .projectDescription {
+        color: rgba(255, 255, 255, 0.84);
+        font-size: clamp(12.5px, 0.85vw, 14px);
+        line-height: 1.45;
+        margin: 0;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    @media screen and (max-width: 1050px) {
+        .projectsGrid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            width: 88vw;
+        }
+    }
+
     @media screen and (max-width: 700px) {
-        #projects{
-            margin-top: 32px;
+        #projects {
+            margin-top: 36px;
         }
-        h1{
+
+        h1 {
             font-size: 30px;
+            margin-bottom: 20px;
         }
-        .titleWrapper{
+
+        .projectsGrid {
+            grid-template-columns: 1fr;
+            width: 90vw;
             gap: 16px;
         }
-        .titleWrapper button {
-            padding: 10px !important;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+
+        .projectCard {
+            aspect-ratio: 16 / 10;
+            min-height: 220px;
+            padding: 16px 18px;
+            border-radius: 14px;
         }
-        .titleWrapper button img{
-            width: 22px;
-            height: 22px;
+
+        .stackPill {
+            font-size: 12px;
+            padding: 5px 12px;
         }
-        #slider{
-            width: 92vw;
-            margin-top: 16px;
-        }
-        .splideElement{
-            border-radius: 20px;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            align-items: stretch;
-            width: 92vw !important;
-            box-sizing: border-box;
-            gap: 12px;
-        }
-        .nameWrapper{
-            margin-bottom: 0;
-        }
-        .projectName{
+
+        .projectName {
             font-size: 20px;
         }
-        .splideElement img{
-            width: 100%;
-            border-radius: 12px;
-        }
-        .projectDescription{
-            font-size: 15px;
-            line-height: 1.45;
-            margin: 0;
-            color: rgba(255, 255, 255, 0.78);
-        }
-        .secondWrapper{
-            flex-direction: column;
-            width: 100%;
-            gap: 14px;
-            align-items: stretch;
-        }
-        .stackWrapper{
-            display: flex;
-            flex-direction: row;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-        .stackWrapper p{
-            margin: 0;
-            padding: 6px 12px;
-            border-radius: 999px;
-            font-size: 13px;
-        }
-        .imageWrapper{
-            width: 100%;
-            display: flex;
-            justify-content: center;
-        }
-        .imageWrapper a{
-            width: 100%;
-            text-decoration: none;
-        }
-        .imageWrapper button{
-            visibility: visible;
-            position: static;
-            transform: none;
-            width: 100%;
-            padding: 12px 20px;
-            border-radius: 999px;
-            font-size: 16px;
+
+        .projectDescription {
+            font-size: 13.5px;
         }
     }
 </style>
