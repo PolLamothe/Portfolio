@@ -1,16 +1,16 @@
 <template>
-    <section id="projects">
+    <section id="projects" ref="sectionRef">
         <h1>{{ currentContent.title }}</h1>
         <div class="projectsGrid">
             <a
-                v-for="(project, index) in currentProjects"
+                v-for="project in displayedProjects"
                 :key="project.img"
                 :href="project.link"
                 target="_blank"
                 rel="noopener noreferrer"
-                :ref="el => setCardRef(el, index)"
+                :ref="el => setCardRef(el, project.img)"
                 class="projectCard"
-                :class="{ visible: visibleCards[index] }"
+                :class="{ visible: visibleCards[project.img] }"
             >
                 <img
                     :src="'/img/project/' + project.img + '.png'"
@@ -31,6 +31,31 @@
                 </div>
             </a>
         </div>
+        <div v-if="canLoadMore || canCollapse" class="loadMoreWrapper">
+            <button
+                v-if="canLoadMore"
+                type="button"
+                class="loadMoreBtn"
+                @click="loadMore"
+            >
+                <span>{{ currentContent.loadMore }}</span>
+                <span class="remainingBadge">+{{ remainingCount }}</span>
+                <svg class="btnChevron" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+            </button>
+            <button
+                v-else-if="canCollapse"
+                type="button"
+                class="loadMoreBtn loadMoreBtn--secondary"
+                @click="collapseProjects"
+            >
+                <span>{{ currentContent.showLess }}</span>
+                <svg class="btnChevron btnChevron--up" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+            </button>
+        </div>
     </section>
 </template>
 
@@ -39,37 +64,97 @@
 
     const props = defineProps(["language"]);
 
-    const cardRefs = ref([]);
+    const sectionRef = ref(null);
+    const cardElements = new Map();
+    const observedKeys = new Set();
     const visibleCards = ref({});
     let observer = null;
     const revealTimers = [];
 
-    const setCardRef = (el, index) => {
+    const getInitialCount = (mode) => {
+        if (mode === 'mobile') return 4;
+        if (mode === 'tablet') return 6;
+        return Infinity;
+    };
+
+    const getStepCount = (mode) => {
+        if (mode === 'mobile') return 4;
+        if (mode === 'tablet') return 6;
+        return Infinity;
+    };
+
+    const getViewportMode = () => {
+        if (typeof window === 'undefined') return 'desktop';
+        if (window.matchMedia('(max-width: 700px)').matches) return 'mobile';
+        if (window.matchMedia('(max-width: 1050px)').matches) return 'tablet';
+        return 'desktop';
+    };
+
+    const viewportMode = ref(getViewportMode());
+    const visibleCount = ref(getInitialCount(viewportMode.value));
+
+    let mobileQuery = null;
+    let tabletQuery = null;
+
+    const updateViewportMode = () => {
+        const nextMode = mobileQuery.matches
+            ? 'mobile'
+            : tabletQuery.matches
+                ? 'tablet'
+                : 'desktop';
+
+        if (nextMode !== viewportMode.value) {
+            viewportMode.value = nextMode;
+            visibleCount.value = getInitialCount(nextMode);
+        }
+    };
+
+    const setCardRef = (el, key) => {
         if (el) {
-            cardRefs.value[index] = el;
+            el.dataset.key = key;
+            cardElements.set(key, el);
+            if (observer && !visibleCards.value[key] && !observedKeys.has(key)) {
+                observedKeys.add(key);
+                observer.observe(el);
+            }
+        } else {
+            const prev = cardElements.get(key);
+            if (prev && observer) {
+                observer.unobserve(prev);
+            }
+            cardElements.delete(key);
+            observedKeys.delete(key);
         }
     };
 
     onMounted(() => {
+        mobileQuery = window.matchMedia('(max-width: 700px)');
+        tabletQuery = window.matchMedia('(max-width: 1050px)');
+        updateViewportMode();
+
+        mobileQuery.addEventListener('change', updateViewportMode);
+        tabletQuery.addEventListener('change', updateViewportMode);
+
         observer = new IntersectionObserver(
             (entries) => {
-                entries.forEach((entry) => {
-                    if (entry.isIntersecting) {
-                        const idx = Number(entry.target.dataset.index);
-                        observer.unobserve(entry.target);
-                        const timer = setTimeout(() => {
-                            visibleCards.value = { ...visibleCards.value, [idx]: true };
-                        }, (idx % 3) * 80);
-                        revealTimers.push(timer);
-                    }
+                const intersecting = entries.filter((entry) => entry.isIntersecting);
+                intersecting.forEach((entry, order) => {
+                    const key = entry.target.dataset.key;
+                    observer.unobserve(entry.target);
+                    const timer = setTimeout(() => {
+                        if (cardElements.has(key)) {
+                            visibleCards.value = { ...visibleCards.value, [key]: true };
+                        }
+                    }, order * 75);
+                    revealTimers.push(timer);
                 });
             },
             { threshold: 0.1 }
         );
 
-        cardRefs.value.forEach((el, idx) => {
-            if (el) {
-                el.dataset.index = idx;
+        cardElements.forEach((el, key) => {
+            if (!visibleCards.value[key] && !observedKeys.has(key)) {
+                observedKeys.add(key);
                 observer.observe(el);
             }
         });
@@ -78,14 +163,20 @@
     onBeforeUnmount(() => {
         if (observer) observer.disconnect();
         revealTimers.forEach((timer) => clearTimeout(timer));
+        if (mobileQuery) mobileQuery.removeEventListener('change', updateViewportMode);
+        if (tabletQuery) tabletQuery.removeEventListener('change', updateViewportMode);
     });
 
     const content = {
         French: {
-            title: "Projets"
+            title: "Projets",
+            loadMore: "Charger plus",
+            showLess: "Voir moins"
         },
         English: {
-            title: "Projects"
+            title: "Projects",
+            loadMore: "Load more",
+            showLess: "Show less"
         }
     };
 
@@ -339,6 +430,51 @@
     const currentProjects = computed(() => {
         return projectsData[props.language] || projectsData.French;
     });
+
+    const displayedProjects = computed(() => {
+        if (viewportMode.value === 'desktop') {
+            return currentProjects.value;
+        }
+        return currentProjects.value.slice(0, visibleCount.value);
+    });
+
+    const remainingCount = computed(() => {
+        return Math.max(0, currentProjects.value.length - displayedProjects.value.length);
+    });
+
+    const canLoadMore = computed(() => {
+        return viewportMode.value !== 'desktop' && remainingCount.value > 0;
+    });
+
+    const canCollapse = computed(() => {
+        const initial = getInitialCount(viewportMode.value);
+        return (
+            viewportMode.value !== 'desktop' &&
+            visibleCount.value > initial &&
+            currentProjects.value.length > initial
+        );
+    });
+
+    const loadMore = () => {
+        const step = getStepCount(viewportMode.value);
+        visibleCount.value = Math.min(currentProjects.value.length, visibleCount.value + step);
+    };
+
+    const collapseProjects = () => {
+        const initial = getInitialCount(viewportMode.value);
+        const hiddenProjects = currentProjects.value.slice(initial);
+        const updatedVisible = { ...visibleCards.value };
+        hiddenProjects.forEach((project) => {
+            delete updatedVisible[project.img];
+            observedKeys.delete(project.img);
+        });
+        visibleCards.value = updatedVisible;
+        visibleCount.value = initial;
+
+        if (sectionRef.value && sectionRef.value.getBoundingClientRect().top < 0) {
+            sectionRef.value.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    };
 </script>
 
 <style scoped>
@@ -500,6 +636,82 @@
         -webkit-line-clamp: 3;
         -webkit-box-orient: vertical;
         overflow: hidden;
+    }
+
+    .loadMoreWrapper {
+        display: flex;
+        justify-content: center;
+        margin-top: 24px;
+        width: 100%;
+    }
+
+    .loadMoreBtn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 12px 24px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 140, 108, 0.55);
+        background: rgba(18, 18, 20, 0.72);
+        backdrop-filter: blur(10px);
+        color: #ffffff;
+        font-family: "Sansation", sans-serif;
+        font-size: 15px;
+        cursor: pointer;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+        transition:
+            transform 0.25s ease,
+            background-color 0.25s ease,
+            border-color 0.25s ease,
+            box-shadow 0.25s ease;
+    }
+
+    .loadMoreBtn:hover,
+    .loadMoreBtn:focus-visible {
+        transform: translateY(-2px);
+        background: rgba(255, 140, 108, 0.18);
+        border-color: #FF8C6C;
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .loadMoreBtn:focus-visible {
+        outline: 2px solid #FFE2AA;
+        outline-offset: 3px;
+    }
+
+    .loadMoreBtn--secondary {
+        border-color: rgba(255, 226, 170, 0.35);
+        color: #FFE2AA;
+    }
+
+    .loadMoreBtn--secondary:hover,
+    .loadMoreBtn--secondary:focus-visible {
+        background: rgba(255, 226, 170, 0.12);
+        border-color: rgba(255, 226, 170, 0.75);
+    }
+
+    .remainingBadge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2px 9px;
+        border-radius: 999px;
+        background-color: #FF8C6C;
+        color: #ffffff;
+        font-size: 12.5px;
+        line-height: 1.3;
+    }
+
+    .btnChevron {
+        width: 17px;
+        height: 17px;
+        flex-shrink: 0;
+        transition: transform 0.25s ease;
+    }
+
+    .btnChevron--up {
+        transform: rotate(180deg);
     }
 
     @media screen and (max-width: 1050px) {
