@@ -1,0 +1,33 @@
+body {
+    min-height: 100vh;
+    background-color: #19070A;
+    background-image:
+        radial-gradient(
+            620px 620px at 14% 58%,
+            rgba(235, 78, 104, 0.32) 0%,
+            rgba(168, 42, 66, 0.14) 45%,
+            rgba(25, 7, 10, 0) 74%
+        ),
+        radial-gradient(
+            700px 620px at 84% 78%,
+            rgba(228, 86, 82, 0.28) 0%,
+            rgba(149, 57, 32, 0.14) 44%,
+            rgba(25, 7, 10, 0) 74%
+        ),
+        linear-gradient(
+            to right,
+            rgba(16, 22, 118, 0.16) 0%,
+            transparent 26%
+        ),
+        linear-gradient(
+            180deg,
+            #581F25 0%,
+            #4B1821 14%,
+            #2B0E15 32%,
+            #1C090E 58%,
+            #220B0D 82%,
+            #170609 100%
+        );
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+}

@@ -1,378 +1,609 @@
 <template>
-    <div id="accueil">
-        <div id="textWrapper" data-aos="fade-right">
-            <h1 id="prenom">POL</h1>
-            <h1 id="nom">LAMOTHE</h1>
-            <p class="description">{{ displayedDescription }}<span class="cursor"></span></p>
-            <div id="buttonWrapper">
-                <a href="./CV.pdf" target="_blank"><button id="buttonCV">{{ texts[language].cv }}</button></a>
-                <a href="#contact"><button id="buttonContact">{{ texts[language].contact }}</button></a>
+    <section id="accueil">
+        <div id="circle4" aria-hidden="true"></div>
+
+        <!-- Monumental edge-to-edge poster stage with foreground/background optical depth -->
+        <div class="posterStage">
+            <div class="posterTopBar">
+                <span id="prenom">POL</span>
+                <div class="posterMeta">
+                    <p class="metaPrimary">{{ currentTexts.school }}</p>
+                    <p class="metaSecondary">{{ currentTexts.availability }}</p>
+                </div>
+            </div>
+
+            <div class="monumentLayer">
+                <div class="posterOrb posterOrb--back" aria-hidden="true"></div>
+                <h1 class="heroName" aria-label="Pol Lamothe">
+                    <span id="nom">LAMOTHE</span>
+                </h1>
+                <div class="lensDock">
+                    <div class="posterOrb posterOrb--accent" aria-hidden="true"></div>
+                    <QuadtreeInstrument :language="language" />
+                </div>
             </div>
         </div>
-        <div id="rightWrapper">
-            <div id="circle1" class="circle"></div>
-            <div id="circle2" class="circle"></div>
-            <div style="position: relative;display: none;">
-                <img src="/img/me_transparent.png" id="mePicture">
-                <div id="circle3"></div>
+
+        <!-- Asymmetric editorial horizon: pitch + actions left, 3 color-indexed tracks right -->
+        <div class="posterHorizon">
+            <div class="horizonLead">
+                <p class="description" v-html="currentTexts.description"></p>
+                <div class="actionRow">
+                    <div id="buttonWrapper">
+                        <a href="./CV.pdf" target="_blank" rel="noopener" id="buttonCV">{{ currentTexts.cv }}</a>
+                        <a href="#contact" id="buttonContact">{{ currentTexts.contact }}</a>
+                    </div>
+                    <nav class="socialLinks" :aria-label="currentTexts.socialAria">
+                        <a
+                            v-for="link in linkButtons"
+                            :key="link.name"
+                            :href="link.url"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="socialLink"
+                        >
+                            <span>{{ link.name }}</span>
+                            <span class="extArrow" aria-hidden="true">↗</span>
+                        </a>
+                    </nav>
+                </div>
             </div>
-            <div id="linkWrapper">
-                <button v-for="link in linkButtons" @click="handleClick(link)"><p>{{ link[0]  }}</p><img :src="'/img/social/'+link[0]+'.png'"></img></button>
+
+            <div class="horizonTracks" :aria-label="currentTexts.tracksAria">
+                <a
+                    v-for="track in currentTexts.tracks"
+                    :key="track.id"
+                    :href="track.href"
+                    class="trackItem"
+                    :class="'trackItem--' + track.id"
+                >
+                    <span class="trackBar" aria-hidden="true"></span>
+                    <span class="trackTitle">{{ track.name }}</span>
+                    <span class="trackStack">{{ track.stack }}</span>
+                    <span class="trackProof">
+                        <span>{{ track.proof }}</span>
+                        <span class="trackArrow" aria-hidden="true">↓</span>
+                    </span>
+                </a>
             </div>
         </div>
-        <div id="circle4" class="circle"></div>
-    </div>
+    </section>
 </template>
 
 <script setup>
-    import { ref, computed, watch, onMounted } from "vue";
+import { computed } from "vue";
+import QuadtreeInstrument from "./QuadtreeInstrument.vue";
 
-    const props = defineProps(["currentSection","language"]);
-    
-    const linkButtons = [["Linkedin","https://www.linkedin.com/in/pol-lamothe/"],["Github","https://github.com/PolLamothe"],["Leetcode","https://leetcode.com/u/PolLamothe/"]]
+const props = defineProps(["currentSection", "language"]);
 
-    const texts = {
-        French: {
-            description: "Je suis un passionné d’informatique de 20 ans. Depuis mes débuts à 15 ans, je ne cesse d’apprendre, d’expérimenter et de progresser dans ce domaine qui me motive chaque jour.",
-            cv: "CV",
-            contact: "Contact"
-        },
-        English: {
-            description: "I am a 20-year-old computer science enthusiast. Since starting at 15, I never stopped learning, experimenting, and progressing in this field that drives me every day.",
-            cv: "CV",
-            contact: "Contact"
-        }
-    }
+const linkButtons = [
+    { name: "LinkedIn", url: "https://www.linkedin.com/in/pol-lamothe/" },
+    { name: "GitHub", url: "https://github.com/PolLamothe" },
+    { name: "LeetCode", url: "https://leetcode.com/u/PolLamothe/" }
+];
 
-    const displayedDescription = ref("");
-    const fullDescription = computed(() => texts[props.language].description);
-    let typingInterval;
-
-    const startTyping = () => {
-        clearInterval(typingInterval);
-        displayedDescription.value = "";
-        let i = 0;
-        const text = fullDescription.value;
-        
-        typingInterval = setInterval(() => {
-            if (i < text.length) {
-                displayedDescription.value += text.charAt(i);
-                i++;
-            } else {
-                clearInterval(typingInterval);
+const texts = {
+    French: {
+        school: "Polytech Nantes · Réseaux & Parallélisme",
+        availability: "Stage ingénieur 2027 · 13+ semaines dès fin avril",
+        description:
+            "Je conçois des <strong>moteurs backend</strong>, des <strong>systèmes distribués</strong> et des modèles d’<strong>IA</strong> from scratch.",
+        cv: "CV",
+        contact: "Contact",
+        socialAria: "Profils externes",
+        tracksAria: "Domaines d’ingénierie",
+        tracks: [
+            {
+                id: "backend",
+                name: "Backend & Distribué",
+                stack: "Java 21 · Spring · Lucene · K8s",
+                proof: "Stage KodeMed AG",
+                href: "#studyExperiences"
+            },
+            {
+                id: "systems",
+                name: "Systèmes & Parallélisme",
+                stack: "Golang · C · TCP · Goroutines",
+                proof: "Mieres IT & Mini-KVS",
+                href: "#studyExperiences"
+            },
+            {
+                id: "ai",
+                name: "IA & Algorithmie",
+                stack: "Python · NumPy · MLP / CNN",
+                proof: "IA from scratch",
+                href: "#projects"
             }
-        }, 30); // Vitesse de frappe (ms)
-    };
-
-    watch(() => props.language, startTyping);
-
-    onMounted(startTyping);
-
-    const handleClick = (element) => {
-        window.open(element[1])
+        ]
+    },
+    English: {
+        school: "Polytech Nantes · Networks & Parallelism",
+        availability: "2027 Engineering Internship · 13+ weeks from late April",
+        description:
+            "I build <strong>backend engines</strong>, <strong>distributed systems</strong>, and <strong>AI</strong> models from scratch.",
+        cv: "CV",
+        contact: "Contact",
+        socialAria: "External profiles",
+        tracksAria: "Engineering tracks",
+        tracks: [
+            {
+                id: "backend",
+                name: "Backend & Distributed",
+                stack: "Java 21 · Spring · Lucene · K8s",
+                proof: "KodeMed AG Internship",
+                href: "#studyExperiences"
+            },
+            {
+                id: "systems",
+                name: "Systems & Concurrency",
+                stack: "Golang · C · TCP · Goroutines",
+                proof: "Mieres IT & Mini-KVS",
+                href: "#studyExperiences"
+            },
+            {
+                id: "ai",
+                name: "AI & Algorithms",
+                stack: "Python · NumPy · MLP / CNN",
+                proof: "AI from scratch",
+                href: "#projects"
+            }
+        ]
     }
+};
+
+const currentTexts = computed(() => texts[props.language] || texts.French);
 </script>
 
 <style scoped>
-    @font-face { 
-        font-family: 'HelveticaNeue';
-        src: url('/font/helvetica-neue-5/HelveticaNeueUltraLight.otf') format('opentype');
-        font-weight: normal;
-        font-style: normal;
-    }
-    #prenom{
-        font-family: "HelveticaNeue";
-        color: white;
-        margin-bottom: 0px;
-    }
-    #nom{
-        font-family: "Climate Crisis";
-        background: linear-gradient(to right, #FFE2AA, rgba(255, 226, 170, 0.2));
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-    }
-    @keyframes float {
-        0% { transform: translateY(0px); }
-        50% { transform: translateY(-.5vw); }
-        100% { transform: translateY(0px); }
-    }
-    #circle4{
-        height: 100vh;
-        width: 100vh;
-        z-index: -1;
-        background: radial-gradient(62.94% 62.94% at 18.75% 47.07%, rgba(255, 82, 111, 0.5) 0%, rgba(255, 82, 111, 0) 100%) /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */;
-        margin-top: 90vh;
-        animation: float 8s ease-in-out infinite;
-    }
-    #buttonWrapper button:hover{
-        background-color: rgba(255,255,255,.1)!important;
-        transform: scale(1.05);
-    }
-    #buttonWrapper button{
-        color: white;
-        border: none;
-        background: transparent;
-        font-size:24px;
-        padding: .5vw 2vw .5vw 2vw;
-        border-radius: 2vw;
-        cursor: pointer;
-        transition-duration: .3s;
-        background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.2))!important;
-    }
-    #buttonContact{
-        border: solid 2px transparent;
-        position: relative;
-    }
-    #buttonContact::before {
-        content: "";
-        position: absolute;
-        inset: -2px;
-        border-radius: 2vw;
-        padding: 2px;
-        background: linear-gradient(to right, rgba(255, 255, 255, 0.3), white);
-        -webkit-mask: 
-           linear-gradient(#fff 0 0) content-box, 
-           linear-gradient(#fff 0 0);
-        -webkit-mask-composite: xor;
-        mask-composite: exclude;
-        pointer-events: none;
-    }
-    #buttonWrapper{
-        background-color: rgba(10,10,10,.5);     
-        width: fit-content;
-        display: flex;
-        gap: 1vw;
-        border-radius: 2vw;
-        padding: .25vw;
-        position: relative;
-        z-index: 5;
-    }
-    #circle3{
-        width: 15vw;
-        height: 8vw;
-        background: linear-gradient(#FFE2AA,rgba(255,255,255,0));;
-        border-radius: 0 0 8vw 8vw;
-        position: absolute;
-        bottom: -6vw;
-        z-index: -1;
-    }
-    #mePicture{
-        width: 15vw;
-        z-index: 1;
-    }
-    .circle{
-        position: absolute;
-        border-radius: 50%;
-        display: inline-block;
-        background : linear-gradient(#FFE2AA,rgba(255,255,255,0));
-    }
-    #rightWrapper{
-        padding-top: 20vh;
-        width: fit-content;
-        position: relative;
-    }
-    #circle2{
-        height: 6vw;
-        width: 6vw;
-        top: 5vh;
-        right: 0px;
-        rotate: -70deg;
-        animation: float 6s ease-in-out infinite 1s;
-    }
-    #circle1{
-        height: 4vw;
-        width: 4vw;
-        top: 0px;
-        rotate: -60deg;
-        animation: float 5s ease-in-out infinite;
-    }
-    #linkWrapper button p{
-        position: absolute;
-        right: 50%;
-        transform: translateX(50%);
-    }
-    #linkWrapper button img{
-        height: 4vh;
-        background-color: white;
-        border-radius: 50%;
-    }
-    #linkWrapper button{
-        background-color: rgba(255,255,255,.3);
-        border: none;
-        color: white;
-        font-size: 24px;
-        border-radius: 1vw;
-        display: flex;
-        align-items: center;
-        justify-content: right;
-        position: relative;
-        padding: 0px;
-        border-radius: 4vw;
-        min-height: 4vh;
-        min-width: 12vw;
-        transition: transform 0.3s ease, background-color 0.3s ease;
-    }
-    #linkWrapper button:hover{
-        transform: scale(1.05);
-        background-color: rgba(255, 255, 255, 0.4);
-    }
-    #linkWrapper{
-        display: flex;
-        flex-direction: column;
-        padding: 1vw;
-        background-color: rgba(0,0,0,.3);
-        gap: 1vw;
-        border-radius: 1vw;
-        width: fit-content;
-    }
-    #textWrapper{
-        display: table;
-        width: 1px;
-        position: relative;
-        height: max-content;
-    }
-    #accueil{
-        width: 65vw;
-        margin-left: 50%;
-        margin-top: 15vh;
-        transform: translateX(-50%);
-        justify-content: space-between;
-        display: flex;
-        align-items: center;
-    }
-    h1{
-        font-family: "Climate Crisis", sans-serif;
-        color : #FFE2AA;
-        font-size: 80px;
-        margin-top: 0px;
-        width: max-content;
-    }
-    .description{
-        color : lightgray;
-        font-size: 20px;
-        text-align: justify;
-        min-height: 4.5em; /* Réserve l'espace pour éviter le saut de contenu */
-    }
-    .cursor {
-        display: inline-block;
-        width: 2px;
-        height: 1em;
-        background-color: #FFE2AA;
-        margin-left: 2px;
-        vertical-align: text-bottom;
-        animation: blink 1s infinite;
-    }
-    @keyframes blink {
-        0%, 100% { opacity: 1; }
-        50% { opacity: 0; }
-    }
-</style>
+#accueil {
+    position: relative;
+    width: min(92vw, 1340px);
+    min-height: calc(100svh - 92px);
+    margin: clamp(8px, 1.8vh, 22px) auto 0 auto;
+    padding: clamp(16px, 2.5vh, 30px) 0 clamp(28px, 4vh, 44px) 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: clamp(32px, 5vh, 56px);
+    box-sizing: border-box;
+}
 
-<style scoped>
-    @media screen and (max-width: 700px) {
-        #accueil{
-            flex-direction: column;
-            width: 90vw;
-            margin-top: 28px;
-            gap: 20px;
-            align-items: stretch;
-        }
-        #textWrapper{
-            display: flex;
-            flex-direction: column;
-            background-color: rgba(0,0,0,.45);
-            padding: 24px 20px;
-            border-radius: 20px;
-            backdrop-filter: blur(12px);
-            float: none;
-            width: 100%;
-            box-sizing: border-box;
-            z-index: 10;
-        }
-        #prenom{
-            font-size: clamp(32px, 10vw, 46px);
-            width: auto;
-        }
-        #nom{
-            font-size: clamp(34px, 11vw, 48px);
-            width: auto;
-            margin-bottom: 12px;
-        }
-        #textWrapper .description{
-            font-weight: lighter;
-            font-size: 16px;
-            line-height: 1.5;
-            width: 100%;
-            min-height: 5.5em;
-            margin: 0 0 20px 0;
-        }
-        #buttonWrapper{
-            gap: 12px;
-            border-radius: 999px;
-            padding: 6px;
-            margin: 0 auto;
-            transform: none;
-        }
-        #buttonWrapper button{
-            font-size: 16px;
-            padding: 10px 24px;
-            border-radius: 999px;
-        }
-        #buttonContact::before {
-            border-radius: 999px;
-        }
-        #rightWrapper{
-            padding-top: 0;
-            margin-top: 0;
-            width: 100%;
-            left: 0;
-            top: 0;
-        }
-        #linkWrapper{
-            flex-direction: row;
-            justify-content: space-between;
-            width: 100%;
-            box-sizing: border-box;
-            padding: 10px;
-            border-radius: 18px;
-            gap: 8px;
-        }
-        #linkWrapper button{
-            flex: 1;
-            min-width: 0;
-            width: auto;
-            min-height: 44px;
-            height: 44px;
-            border-radius: 999px;
-            font-size: 14px;
-            justify-content: center;
-            gap: 8px;
-            padding: 0 10px;
-        }
-        #linkWrapper button p{
-            position: static;
-            transform: none;
-            margin: 0;
-            font-size: 14px;
-        }
-        #linkWrapper button img{
-            height: 22px;
-            width: 22px;
-        }
-        #circle1{
-            height: 20vw;
-            width: 20vw;
-            top: -12vw;
-            left: 4vw;
-        }
-        #circle2{
-            height: 18vw;
-            width: 18vw;
-            top: -4vw;
-            right: 4vw;
-        }
-        .circle{
-            z-index: -1;
-        }
+#circle4 {
+    position: absolute;
+    left: 56%;
+    top: 38%;
+    transform: translate(-50%, -50%);
+    width: min(960px, 84vw);
+    height: min(620px, 60vw);
+    z-index: 0;
+    pointer-events: none;
+    background: radial-gradient(
+        ellipse 52% 52% at 50% 50%,
+        rgba(255, 110, 123, 0.44) 0%,
+        rgba(196, 62, 88, 0.24) 38%,
+        rgba(120, 32, 52, 0.06) 66%,
+        rgba(43, 14, 21, 0) 85%
+    );
+}
+
+.posterStage {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    flex: 1;
+    padding-top: clamp(10px, 2.4vh, 28px);
+}
+
+.posterTopBar {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: clamp(4px, 1.2vh, 14px);
+}
+
+#prenom {
+    font-family: "HelveticaNeue", sans-serif;
+    color: #FFFFFF;
+    font-size: clamp(44px, 5.2vw, 78px);
+    font-weight: 200;
+    letter-spacing: 0.14em;
+    line-height: 0.88;
+}
+
+.posterMeta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    text-align: right;
+    gap: 4px;
+    padding-bottom: 4px;
+}
+
+.metaPrimary {
+    margin: 0;
+    font-family: "Sansation", sans-serif;
+    font-size: var(--text-ui);
+    font-weight: 700;
+    color: #FFE2AA;
+    line-height: 1.3;
+}
+
+.metaSecondary {
+    margin: 0;
+    font-family: "Sansation", sans-serif;
+    font-size: var(--text-ui);
+    color: rgba(255, 240, 224, 0.82);
+    line-height: 1.3;
+}
+
+.monumentLayer {
+    position: relative;
+    width: 100%;
+    min-height: clamp(240px, 34vh, 350px);
+    display: flex;
+    align-items: flex-end;
+    padding-bottom: clamp(6px, 1vh, 14px);
+}
+
+.heroName {
+    position: relative;
+    z-index: 3;
+    width: 100%;
+    margin: 0;
+    line-height: 0.86;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+}
+
+#nom {
+    display: block;
+    width: 100%;
+    text-align: center;
+    font-family: "Climate Crisis", sans-serif;
+    font-size: clamp(56px, 12.1vw, 182px);
+    letter-spacing: -0.025em;
+    background: linear-gradient(
+        102deg,
+        #FFE2AA 0%,
+        #F7CA9E 52%,
+        #FF8C6C 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-variation-settings: 'YEAR' 1979;
+    animation: sculptName 780ms cubic-bezier(0.22, 1, 0.36, 1) 1 both;
+    user-select: none;
+}
+
+@keyframes sculptName {
+    from {
+        font-variation-settings: 'YEAR' 2018;
     }
+    to {
+        font-variation-settings: 'YEAR' 1979;
+    }
+}
+
+/* Optical Quadtree rising behind the upper-right of LAMOTHE (zero obscured letters) */
+.lensDock {
+    position: absolute;
+    z-index: 2;
+    left: 62%;
+    top: 22%;
+    transform: translate(-50%, -50%);
+}
+
+.posterOrb {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.posterOrb--back {
+    z-index: 1;
+    width: clamp(90px, 8.5vw, 132px);
+    height: clamp(90px, 8.5vw, 132px);
+    top: 2%;
+    left: 16%;
+    background: linear-gradient(145deg, rgba(255, 226, 170, 0.78) 0%, rgba(255, 226, 170, 0) 84%);
+}
+
+.posterOrb--accent {
+    z-index: -1;
+    width: clamp(68px, 6vw, 96px);
+    height: clamp(68px, 6vw, 96px);
+    top: -14px;
+    right: -20px;
+    background: linear-gradient(145deg, rgba(255, 140, 108, 0.85) 0%, rgba(255, 110, 123, 0) 85%);
+}
+
+/* Lower editorial horizon */
+.posterHorizon {
+    position: relative;
+    z-index: 3;
+    display: grid;
+    grid-template-columns: minmax(0, 0.42fr) minmax(0, 0.58fr);
+    gap: clamp(28px, 3.8vw, 56px);
+    align-items: end;
+    padding-top: clamp(20px, 2.8vh, 30px);
+    border-top: 1px solid rgba(255, 226, 170, 0.22);
+}
+
+.horizonLead {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-width: 0;
+}
+
+.description {
+    margin: 0;
+    font-family: "Sansation", sans-serif;
+    font-size: clamp(16px, 1.18vw, 18px);
+    line-height: 1.5;
+    color: rgba(255, 244, 232, 0.92);
+    max-width: 40ch;
+    text-wrap: pretty;
+}
+
+.description :deep(strong) {
+    color: #FFE2AA;
+    font-weight: 700;
+}
+
+.actionRow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 22px;
+}
+
+#buttonWrapper {
+    background-color: rgba(14, 6, 8, 0.52);
+    width: fit-content;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-radius: 999px;
+    padding: 5px;
+}
+
+#buttonWrapper a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #FFFFFF;
+    text-decoration: none;
+    font-family: "Sansation", sans-serif;
+    font-size: var(--text-ui);
+    font-weight: 700;
+    padding: 9px 22px;
+    border-radius: 999px;
+    cursor: pointer;
+    background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.18));
+    transition:
+        transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
+        background-color 150ms ease,
+        color 150ms ease;
+}
+
+#buttonWrapper a:hover {
+    background-color: rgba(255, 255, 255, 0.14);
+    transform: translateY(-1px);
+}
+
+#buttonContact {
+    background: #FFE2AA !important;
+    color: #3D1118 !important;
+}
+
+#buttonContact:hover {
+    background: #FFF1D2 !important;
+    color: #2A090E !important;
+}
+
+.socialLinks {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.socialLink {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: rgba(255, 238, 214, 0.84);
+    text-decoration: none;
+    font-family: "Sansation", sans-serif;
+    font-size: var(--text-ui);
+    transition: color 140ms ease;
+}
+
+.socialLink:hover {
+    color: #FFE2AA;
+}
+
+.extArrow {
+    font-size: 12px;
+    opacity: 0.72;
+    transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.socialLink:hover .extArrow {
+    transform: translate(2px, -2px);
+    opacity: 1;
+}
+
+/* 3 open color-blocked editorial index tracks */
+.horizonTracks {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(16px, 2vw, 26px);
+}
+
+.trackItem {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    text-decoration: none;
+    min-width: 0;
+    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.trackItem:hover {
+    transform: translateY(-3px);
+}
+
+.trackBar {
+    display: block;
+    width: 100%;
+    height: 4px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+}
+
+.trackItem--backend .trackBar {
+    background-color: #FF8C6C;
+}
+
+.trackItem--systems .trackBar {
+    background-color: #FF7C77;
+}
+
+.trackItem--ai .trackBar {
+    background-color: #FF6E7B;
+}
+
+.trackTitle {
+    font-family: "Sansation", sans-serif;
+    font-size: clamp(15.5px, 1.15vw, 17.5px);
+    font-weight: 700;
+    color: #FFF7EC;
+    line-height: 1.2;
+}
+
+.trackStack {
+    font-family: "Sansation", sans-serif;
+    font-size: 13px;
+    line-height: 1.38;
+    color: rgba(255, 236, 214, 0.78);
+}
+
+.trackProof {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 2px;
+    font-family: "Sansation", sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: #FFE2AA;
+}
+
+.trackArrow {
+    display: inline-block;
+    transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.trackItem:hover .trackArrow {
+    transform: translateY(2px);
+}
+
+#buttonWrapper a:focus-visible,
+.socialLink:focus-visible,
+.trackItem:focus-visible {
+    outline: 2px solid #FFE2AA;
+    outline-offset: 3px;
+    border-radius: 6px;
+}
+
+@media screen and (max-width: 960px) {
+    #accueil {
+        width: 90vw;
+        max-width: 560px;
+        min-height: 0;
+        margin-top: 22px;
+        padding: 12px 0 18px 0;
+        gap: 28px;
+    }
+
+    .posterStage {
+        padding-top: 0;
+    }
+
+    .posterTopBar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+        margin-bottom: 10px;
+    }
+
+    #prenom {
+        font-size: clamp(32px, 9vw, 44px);
+    }
+
+    .posterMeta {
+        align-items: flex-start;
+        text-align: left;
+        padding-bottom: 0;
+    }
+
+    .monumentLayer {
+        min-height: 0;
+        flex-direction: column;
+        gap: 18px;
+    }
+
+    #nom {
+        font-size: clamp(42px, 13vw, 72px);
+        text-align: left;
+    }
+
+    .lensDock {
+        position: relative;
+        left: auto;
+        top: auto;
+        transform: none;
+        margin-top: 6px;
+    }
+
+    .posterOrb--back {
+        width: 58px;
+        height: 58px;
+        top: -22px;
+        left: 6%;
+        right: auto;
+    }
+
+    .posterHorizon {
+        grid-template-columns: 1fr;
+        gap: 24px;
+        padding-top: 20px;
+    }
+
+    .horizonTracks {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #nom {
+        animation: none;
+        font-variation-settings: 'YEAR' 1979;
+    }
+
+    #buttonWrapper a,
+    .socialLink,
+    .extArrow,
+    .trackItem,
+    .trackArrow {
+        transition: none;
+    }
+}
 </style>

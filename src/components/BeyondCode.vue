@@ -1,280 +1,350 @@
 <template>
-    <div id="beyondCode">
-        <h1>{{ currentContent.title }}</h1>
-        <div class="cardsGrid">
-            <div
-                v-for="(item, index) in currentContent.items"
-                :key="item.name"
-                :ref="el => { if (el) cardRefs[index] = el }"
+    <section id="beyondCode">
+        <h2>{{ currentContent.title }}</h2>
+
+        <div class="beyondGrid">
+            <article
+                v-for="item in currentContent.items"
+                :key="item.id"
                 class="beyondCard"
-                :class="{ visible: visibleCards[index] }"
+                :class="item.featured ? 'beyondCard--cream' : 'beyondCard--dark'"
             >
+                <span class="cardWatermark" aria-hidden="true">{{ item.watermark }}</span>
                 <div class="cardHeader">
-                    <img :src="item.image" :alt="item.name" class="cardIcon">
-                    <div>
+                    <img :src="item.image" :alt="item.name" class="cardIcon" loading="lazy">
+                    <div class="cardHeadText">
                         <p class="cardTag">{{ item.tag }}</p>
-                        <p class="cardTitle">{{ item.name }}</p>
+                        <h3 class="cardTitle">{{ item.name }}</h3>
                     </div>
                 </div>
                 <p class="cardDescription">{{ item.description }}</p>
-                <div class="pillsWrapper">
-                    <p v-for="pill in item.pills" :key="pill" class="pill">{{ pill }}</p>
-                </div>
-            </div>
+                <p class="cardKeywords">{{ item.keywords.join(' · ') }}</p>
+            </article>
         </div>
-    </div>
+    </section>
 </template>
 
 <script setup>
-    import { ref, computed, onMounted, onBeforeUnmount } from 'vue';
+import { computed } from 'vue';
 
-    const props = defineProps(["language"]);
-    const cardRefs = ref([]);
-    const visibleCards = ref({});
-    let observer = null;
+const props = defineProps(["language"]);
 
-    onMounted(() => {
-        observer = new IntersectionObserver(
-            (entries) => {
-                entries.forEach((entry) => {
-                    const idx = Number(entry.target.dataset.index);
-                    visibleCards.value = { ...visibleCards.value, [idx]: entry.isIntersecting };
-                });
+const content = {
+    French: {
+        title: 'Au-delà du code',
+        items: [
+            {
+                id: 'bde',
+                featured: true,
+                name: 'BDE Polytech Nantes',
+                tag: 'Vie associative · Mai 2026 - Présent',
+                watermark: 'BDE',
+                description:
+                    'Membre de l’équipe communication : conception graphique de visuels, animation des réseaux sociaux, suivi des partenaires et logistique terrain lors des soirées et week-ends d’intégration.',
+                image: './img/exp/bde.png',
+                keywords: ['Communication', 'Événementiel', 'Réseaux sociaux', 'Gestion de projet']
             },
-            { threshold: 0.15 }
-        );
-        cardRefs.value.forEach((el, idx) => {
-            if (el) {
-                el.dataset.index = idx;
-                observer.observe(el);
+            {
+                id: 'english',
+                featured: true,
+                name: 'Anglais C1 · TOEIC 890',
+                tag: 'Langues & Certification',
+                watermark: 'TOEIC',
+                description:
+                    'Maîtrise professionnelle de l’anglais (score TOEIC 890/990) permettant de collaborer en environnement international, en complément du français langue maternelle.',
+                image: './img/UK.png',
+                keywords: ['TOEIC 890/990', 'Niveau C1', 'Français natif']
+            },
+            {
+                id: 'sport',
+                featured: false,
+                name: 'Musculation',
+                tag: 'Sport & Discipline',
+                watermark: 'SPORT',
+                description:
+                    'Pratique régulière de la musculation pour garder un bon équilibre au quotidien, cultiver la rigueur, la régularité et le goût de la progression sur le long terme.',
+                image: './img/exp/muscu.png',
+                keywords: ['Régularité', 'Discipline', 'Progression long terme']
+            },
+            {
+                id: 'cinema',
+                featured: false,
+                name: 'Cinéma',
+                tag: 'Culture & Loisirs',
+                watermark: 'CINE',
+                description:
+                    'Grand amateur de films et de séries, j’aime découvrir de nouveaux univers et suivre les sorties, ce qui m’a d’ailleurs beaucoup plu en travaillant sur le projet Kiwi Movie.',
+                image: './img/exp/cinema.png',
+                keywords: ['Films', 'Séries', 'Kiwi Movie']
             }
-        });
-    });
+        ]
+    },
+    English: {
+        title: 'Beyond Code',
+        items: [
+            {
+                id: 'bde',
+                featured: true,
+                name: 'BDE Polytech Nantes',
+                tag: 'Student Association · May 2026 - Present',
+                watermark: 'BDE',
+                description:
+                    'Communication team member: graphic design, social media promotion, partner relations, and on-site event logistics for student events and integration weekends.',
+                image: './img/exp/bde.png',
+                keywords: ['Communication', 'Events', 'Social Media', 'Project Management']
+            },
+            {
+                id: 'english',
+                featured: true,
+                name: 'English C1 · TOEIC 890',
+                tag: 'Languages & Certification',
+                watermark: 'TOEIC',
+                description:
+                    'Professional working proficiency in English (TOEIC 890/990) for international engineering collaboration, alongside native French.',
+                image: './img/UK.png',
+                keywords: ['TOEIC 890/990', 'C1 Level', 'Native French']
+            },
+            {
+                id: 'sport',
+                featured: false,
+                name: 'Strength Training',
+                tag: 'Sports & Discipline',
+                watermark: 'SPORT',
+                description:
+                    'Consistent strength training practice to maintain a healthy daily balance and build discipline, consistency, and long-term progression.',
+                image: './img/exp/muscu.png',
+                keywords: ['Consistency', 'Discipline', 'Long-term growth']
+            },
+            {
+                id: 'cinema',
+                featured: false,
+                name: 'Cinema',
+                tag: 'Culture & Hobbies',
+                watermark: 'CINE',
+                description:
+                    'Big fan of movies and series, I enjoy discovering new worlds and keeping up with new releases, which also made building the Kiwi Movie app especially enjoyable.',
+                image: './img/exp/cinema.png',
+                keywords: ['Movies', 'Series', 'Kiwi Movie']
+            }
+        ]
+    }
+};
 
-    onBeforeUnmount(() => {
-        if (observer) observer.disconnect();
-    });
-
-    const content = {
-        French: {
-            title: "Au-delà du code",
-            items: [
-                {
-                    name: "BDE Polytech Nantes",
-                    tag: "Vie associative · Mai 2026 - Présent",
-                    description: "Membre de l'équipe communication : conception graphique de visuels, animation des réseaux sociaux, suivi des partenaires et logistique terrain lors des soirées et week-ends d'intégration.",
-                    image: "/img/exp/bde.png",
-                    pills: ["Communication", "Événementiel", "Réseaux sociaux", "Gestion de projet"]
-                },
-                {
-                    name: "Anglais C1 — TOEIC 890",
-                    tag: "Langues & Certification",
-                    description: "Maîtrise professionnelle de l'anglais (score TOEIC 890/990) permettant de collaborer en environnement international, en complément du français (langue maternelle).",
-                    image: "/img/UK.png",
-                    pills: ["TOEIC 890", "Niveau C1", "Français natif"]
-                },
-                {
-                    name: "Musculation",
-                    tag: "Sport & Discipline",
-                    description: "Pratique régulière de la musculation pour garder un bon équilibre au quotidien, cultiver la rigueur, la régularité et le goût de la progression sur le long terme.",
-                    image: "/img/exp/muscu.png",
-                    pills: ["Régularité", "Discipline", "Sport"]
-                },
-                {
-                    name: "Cinéma",
-                    tag: "Culture & Loisirs",
-                    description: "Grand amateur de films et de séries, j'aime découvrir de nouveaux univers et suivre les sorties — ce qui m'a d'ailleurs beaucoup plu en travaillant sur le projet Kiwi Movie.",
-                    image: "/img/exp/cinema.png",
-                    pills: ["Films", "Séries", "Culture"]
-                }
-            ]
-        },
-        English: {
-            title: "Beyond Code",
-            items: [
-                {
-                    name: "BDE Polytech Nantes",
-                    tag: "Student Association · May 2026 - Present",
-                    description: "Communication team member: graphic design, social media promotion, partner relations, and on-site event logistics for student events and integration weekends.",
-                    image: "/img/exp/bde.png",
-                    pills: ["Communication", "Events", "Social Media", "Project Management"]
-                },
-                {
-                    name: "English C1 — TOEIC 890",
-                    tag: "Languages & Certification",
-                    description: "Professional working proficiency in English (TOEIC 890/990) for international technical collaboration, alongside native French.",
-                    image: "/img/UK.png",
-                    pills: ["TOEIC 890", "C1 Level", "Native French"]
-                },
-                {
-                    name: "Strength Training",
-                    tag: "Sports & Discipline",
-                    description: "Consistent strength training practice to maintain a healthy daily balance and build discipline, consistency, and long-term progression.",
-                    image: "/img/exp/muscu.png",
-                    pills: ["Consistency", "Discipline", "Fitness"]
-                },
-                {
-                    name: "Cinema",
-                    tag: "Culture & Hobbies",
-                    description: "Big fan of movies and series, I enjoy discovering new stories and keeping up with new releases — which also made working on the Kiwi Movie project especially enjoyable.",
-                    image: "/img/exp/cinema.png",
-                    pills: ["Movies", "Series", "Culture"]
-                }
-            ]
-        }
-    };
-
-    const currentContent = computed(() => content[props.language] || content.French);
+const currentContent = computed(() => content[props.language] || content.French);
 </script>
 
 <style scoped>
-    #beyondCode {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        margin-top: 6vw;
-        margin-bottom: 4vw;
-        width: 100%;
-        box-sizing: border-box;
-    }
-    h1 {
-        color: #FFE2AA;
-        font-family: "Climate Crisis", sans-serif;
-        text-align: center;
-        font-size: 40px;
-        margin-bottom: 3vw;
-        padding: 0 16px;
-        box-sizing: border-box;
-    }
-    .cardsGrid {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 2.5vw;
-        width: 75vw;
-        box-sizing: border-box;
-    }
-    .beyondCard {
-        background-color: rgba(0, 0, 0, .4);
-        border-left: 3px solid #FF8C6C;
-        border-radius: 1vw;
-        padding: 2vw;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        gap: 1.2vw;
-        box-sizing: border-box;
-        min-width: 0;
-        opacity: 0;
-        transform: translateY(28px);
-        transition: opacity 0.55s ease, transform 0.55s ease, background-color 0.3s ease;
-    }
-    .beyondCard.visible {
-        opacity: 1;
-        transform: translateY(0);
-    }
-    .beyondCard.visible:hover {
-        transition-delay: 0ms !important;
-        transform: translateY(-6px);
-        background-color: rgba(0, 0, 0, .55);
-    }
-    .cardHeader {
-        display: flex;
-        flex-direction: row;
-        align-items: center;
-        gap: 1vw;
-    }
-    .cardHeader > div {
-        min-width: 0;
-    }
-    .cardIcon {
-        width: 3vw;
-        height: 3vw;
-        object-fit: contain;
-        background-color: white;
-        border-radius: .6vw;
-        padding: .25vw;
-        flex-shrink: 0;
-    }
-    .cardTag {
-        color: #FF8C6C;
-        font-size: 14px;
-        margin: 0 0 4px 0;
-    }
-    .cardTitle {
-        color: white;
-        font-size: 22px;
-        margin: 0;
-    }
-    .cardDescription {
-        color: rgba(255, 255, 255, .75);
-        font-size: 16px;
-        line-height: 1.5;
-        text-align: justify;
-        margin: 0;
-    }
-    .pillsWrapper {
-        display: flex;
-        flex-direction: row;
-        flex-wrap: wrap;
-        gap: .6vw;
-    }
-    .pill {
-        color: white;
-        background-color: #FF8C6C;
-        padding: .35vw .9vw;
-        border-radius: 1vw;
-        font-size: 14px;
-        font-family: "Sansation", sans-serif;
-        margin: 0;
-    }
-</style>
+#beyondCode {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: clamp(72px, 8vw, 118px);
+    margin-bottom: clamp(48px, 6vw, 84px);
+    padding: 20px 20px 0 20px;
+    scroll-margin-top: 96px;
+    width: 100%;
+    box-sizing: border-box;
+}
 
-<style scoped>
-    @media screen and (max-width: 700px) {
-        #beyondCode {
-            margin-top: 36px;
-            margin-bottom: 24px;
-        }
-        h1 {
-            font-size: clamp(22px, 6.5vw, 30px);
-            margin-bottom: 20px;
-        }
-        .cardsGrid {
-            grid-template-columns: 1fr;
-            width: 90vw;
-            gap: 16px;
-        }
-        .beyondCard {
-            padding: 20px;
-            border-radius: 16px;
-            gap: 14px;
-        }
-        .cardHeader {
-            gap: 14px;
-        }
-        .cardIcon {
-            width: 44px;
-            height: 44px;
-            border-radius: 10px;
-            padding: 4px;
-        }
-        .cardTag {
-            font-size: 13px;
-        }
-        .cardTitle {
-            font-size: 18px;
-        }
-        .cardDescription {
-            font-size: 15px;
-            text-align: left;
-        }
-        .pillsWrapper {
-            gap: 8px;
-        }
-        .pill {
-            padding: 6px 12px;
-            border-radius: 999px;
-            font-size: 13px;
-        }
+h2 {
+    color: #FFE2AA;
+    font-family: "HelveticaNeue", sans-serif;
+    font-weight: 200;
+    letter-spacing: 0.03em;
+    text-align: center;
+    font-size: var(--text-section);
+    line-height: 1.06;
+    margin: 0 0 clamp(30px, 3.6vw, 48px) 0;
+    text-wrap: balance;
+}
+
+.beyondGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(16px, 2vw, 24px);
+    width: min(88vw, 1100px);
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.beyondCard {
+    position: relative;
+    overflow: hidden;
+    border-radius: 24px;
+    padding: clamp(22px, 2.4vw, 30px);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    box-sizing: border-box;
+    min-width: 0;
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.beyondCard:hover {
+    transform: translateY(-3px);
+}
+
+.beyondCard--cream {
+    background: linear-gradient(130deg, #FFE2AA 0%, #F7C99E 100%);
+    box-shadow: 0 20px 38px rgba(24, 5, 9, 0.3);
+}
+
+.beyondCard--dark {
+    background: rgba(44, 12, 17, 0.62);
+    box-shadow: 0 16px 32px rgba(20, 4, 7, 0.28);
+}
+
+.cardWatermark {
+    position: absolute;
+    right: -10px;
+    bottom: -18px;
+    font-family: "Climate Crisis", sans-serif;
+    font-size: clamp(50px, 5.4vw, 76px);
+    line-height: 0.88;
+    pointer-events: none;
+    user-select: none;
+    white-space: nowrap;
+}
+
+.beyondCard--cream .cardWatermark {
+    color: rgba(149, 57, 32, 0.11);
+}
+
+.beyondCard--dark .cardWatermark {
+    color: rgba(255, 226, 170, 0.06);
+}
+
+.cardHeader {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.cardHeadText {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.cardIcon {
+    width: 44px;
+    height: 44px;
+    object-fit: contain;
+    background-color: #FFFFFF;
+    border-radius: 50%;
+    padding: 6px;
+    box-sizing: border-box;
+    flex-shrink: 0;
+    box-shadow: 0 6px 14px rgba(34, 8, 12, 0.16);
+}
+
+.cardTag {
+    margin: 0;
+    font-family: "Sansation", sans-serif;
+    font-size: var(--text-xs);
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.beyondCard--cream .cardTag {
+    color: #842B1E;
+}
+
+.beyondCard--dark .cardTag {
+    color: #FF9C7E;
+}
+
+.cardTitle {
+    margin: 0;
+    font-family: "Sansation", sans-serif;
+    font-size: var(--text-sub);
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.beyondCard--cream .cardTitle {
+    color: #4C151B;
+}
+
+.beyondCard--dark .cardTitle {
+    color: #FFF8EE;
+}
+
+.cardDescription {
+    position: relative;
+    z-index: 1;
+    margin: 0;
+    font-family: "Sansation", sans-serif;
+    font-size: var(--text-body);
+    line-height: 1.54;
+    text-wrap: pretty;
+    flex: 1;
+}
+
+.beyondCard--cream .cardDescription {
+    color: #3D1118;
+}
+
+.beyondCard--dark .cardDescription {
+    color: rgba(255, 244, 232, 0.88);
+}
+
+.cardKeywords {
+    position: relative;
+    z-index: 1;
+    margin: 2px 0 0 0;
+    font-family: "Sansation", sans-serif;
+    font-size: var(--text-xs);
+    font-weight: 700;
+}
+
+.beyondCard--cream .cardKeywords {
+    color: #581F25;
+}
+
+.beyondCard--dark .cardKeywords {
+    color: #FFE2AA;
+}
+
+@media screen and (max-width: 780px) {
+    #beyondCode {
+        margin-top: 56px;
+        margin-bottom: 36px;
+        padding: 12px 18px 0 18px;
     }
+
+    h2 {
+        margin-bottom: 24px;
+    }
+
+    .beyondGrid {
+        grid-template-columns: 1fr;
+        width: 100%;
+        gap: 16px;
+    }
+
+    .beyondCard {
+        border-radius: 20px;
+        padding: 20px 18px;
+    }
+
+    .cardWatermark {
+        font-size: 46px;
+        right: -6px;
+        bottom: -12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .beyondCard {
+        transition: none;
+    }
+
+    .beyondCard:hover {
+        transform: none;
+    }
+}
 </style>

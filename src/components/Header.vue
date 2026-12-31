@@ -1,6 +1,6 @@
 <template>
     <header>
-        <img src="/img/logo_beige_avec_nom.png" id="logo" alt="Logo">
+        <img :src="'./img/logo_beige_avec_nom.png'" id="logo" alt="Logo Pol Lamothe">
         <div id="headerWrapper">
             <div class="bubble" :style="bubbleStyle"></div>
             <a
@@ -9,14 +9,14 @@
                 :key="index"
                 :ref="el => { if (el) linkElements[index] = el }"
                 :class="{ active: currentSection == idTable[button] }"
-                >{{ button }}</a>
+            >{{ button }}</a>
         </div>
         <div class="mobileActions">
-            <button id="ukButton" @click="language == 'French' ? language = 'English' : language = 'French'">
-                <img :src="language == 'French' ? '/img/UK.png' : '/img/france.png'">
-                <p>{{language == 'French' ? 'English' : 'Français'}}</p>
+            <button id="ukButton" type="button" @click="language == 'French' ? language = 'English' : language = 'French'">
+                <img :src="language == 'French' ? './img/UK.png' : './img/france.png'" :alt="language == 'French' ? 'English' : 'Français'">
+                <p>{{ language == 'French' ? 'English' : 'Français' }}</p>
             </button>
-            <button id="menuToggle" @click="mobileMenuOpen = !mobileMenuOpen" aria-label="Menu">
+            <button id="menuToggle" type="button" @click="mobileMenuOpen = !mobileMenuOpen" aria-label="Menu" :aria-expanded="mobileMenuOpen">
                 <span :class="{ open: mobileMenuOpen }"></span>
                 <span :class="{ open: mobileMenuOpen }"></span>
                 <span :class="{ open: mobileMenuOpen }"></span>
@@ -35,29 +35,31 @@
 </template>
 
 <script setup>
-    import { ref, watch, onMounted, nextTick } from "vue";
+    import { ref, watch, onMounted, onBeforeUnmount, nextTick } from "vue";
 
-    const props = defineProps(["currentSection","language"]);
+    const props = defineProps(["currentSection", "language"]);
     const emit = defineEmits(['changeLanguage']);
-    const language = ref("French")
-    const mobileMenuOpen = ref(false)
+    const language = ref("French");
+    const mobileMenuOpen = ref(false);
 
     watch(language, (newVal) => {
         emit('changeLanguage', newVal);
-    })
+    });
 
     const allButton = {
-        French: ["Accueil", "Études/Expériences", "Compétences", "Projets"],
-        English: ["Home", "Education/Experiences", "Skills", "Projects"],
+        French: ["Accueil", "Parcours", "Compétences", "Projets"],
+        English: ["Home", "Background", "Skills", "Projects"],
     };
 
     const idTable = {
         Accueil: "accueil",
+        Parcours: "studyExperiences",
         "Études/Expériences": "studyExperiences",
         "À propos de moi": "me",
         Compétences: "compétences",
         Projets: "projects",
         Home: "accueil",
+        Background: "studyExperiences",
         "Education/Experiences": "studyExperiences",
         Skills: "compétences",
         Projects: "projects",
@@ -68,7 +70,7 @@
 
     const updateBubble = () => {
         nextTick(() => {
-            const activeButton = linkElements.value.find(el => el.classList.contains('active'));
+            const activeButton = linkElements.value.find(el => el && el.classList.contains('active'));
             if (activeButton) {
                 bubbleStyle.value = {
                     left: `${activeButton.offsetLeft}px`,
@@ -80,7 +82,15 @@
         });
     };
 
-    onMounted(updateBubble);
+    onMounted(() => {
+        updateBubble();
+        window.addEventListener('resize', updateBubble);
+    });
+
+    onBeforeUnmount(() => {
+        window.removeEventListener('resize', updateBubble);
+    });
+
     watch(() => props.currentSection, updateBubble);
     watch(() => props.language, () => {
         linkElements.value = [];
@@ -90,49 +100,52 @@
 
 <style scoped>
     #ukButton img{
-        width: 1.5vw;
-        height: 1.5vw;
+        width: 20px;
+        height: 20px;
         border-radius: 50%;
     }
     #logo{
-        height: 5vw;
-        margin-right: 2vw;
+        height: clamp(40px, 3.5vw, 54px);
+        margin-right: 1.8vw;
     }
     #ukButton p{
         color: white;
         margin: 0px;
-        font-size: 20px;
+        font-size: var(--text-ui);
     }
     #ukButton{
         display: flex;
         flex-direction: row;
         background: linear-gradient(to right, rgba(0,0,0,.3), rgba(255, 255, 255,.3))!important;
         background-clip: padding-box!important;
-        border: solid 5px rgba(0, 0, 0, 0.3);
-        border-radius: 2vw;
+        border: solid 3px rgba(0, 0, 0, 0.32);
+        border-radius: 999px;
         align-items: center;
-        gap: 1vw;
-        padding-top: .25vw;
-        padding-bottom: .25vw;
-        padding-right: 1vw;
-        margin-left: 2vw;
+        gap: 8px;
+        padding: 5px 14px 5px 6px;
+        margin-left: 1.8vw;
         backdrop-filter: blur(15px);
     }
     .bubble {
         position: absolute;
         background-color: rgba(255, 255, 255, 0.2);
         border-radius: 30px;
-        transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        transition:
+            left 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+            width 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+            height 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+            opacity 0.2s ease;
         z-index: -1;
         opacity: 0;
     }
     #headerWrapper{
-        background-color: rgba(0,0,0,.4);
+        position: relative;
+        background-color: rgba(0,0,0,.44);
         backdrop-filter: blur(15px);
         height: fit-content;
-        border-radius: 40px;
-        padding: 10px;
-        gap : 1vw;
+        border-radius: 999px;
+        padding: 7px 8px;
+        gap: 6px;
         display: flex;
         justify-content: center;
         align-items: center;
@@ -143,26 +156,37 @@
         align-items: center;
         position: sticky;
         margin-bottom: 2.5vh;
-        top: 4vh;
-        margin-left: 50%;
-        transform: translateX(-50%);     
+        top: 3vh;
+        width: fit-content;
+        max-width: calc(100vw - 32px);
+        margin-left: auto;
+        margin-right: auto;
         z-index: 10;
     }
 
     a{
-        color: lightgray;
-        font-size: 20px;
-        border-radius: 30px;
-        padding: 10px;
+        color: rgba(255, 240, 224, 0.82);
+        font-size: var(--text-ui);
+        border-radius: 999px;
+        padding: 7px clamp(13px, 1.25vw, 19px);
         cursor: pointer;
-        transition: color 1s;
+        transition: color 0.18s ease;
         text-decoration: none;
         align-self: center;
-        padding-left: 1.5vw;
-        padding-right: 1.5vw;
         z-index: 1;
-        padding-top: .5vw;
-        padding-bottom: .5vw;
+        white-space: nowrap;
+    }
+
+    a:hover,
+    a:focus-visible {
+        color: #FFFFFF;
+    }
+
+    a:focus-visible,
+    #ukButton:focus-visible,
+    #menuToggle:focus-visible {
+        outline: 2px solid #FFE2AA;
+        outline-offset: 2px;
     }
 
     .mobileActions {
@@ -176,7 +200,15 @@
         display: none;
     }
     .active{
-        color: white;
+        color: #FFFFFF;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .bubble,
+        #menuToggle span,
+        a {
+            transition: none;
+        }
     }
 </style>
 
@@ -184,6 +216,7 @@
     @media screen and (max-width: 700px) {
         header {
             width: 92vw;
+            max-width: 92vw;
             top: 14px;
             margin-bottom: 0;
             justify-content: space-between;

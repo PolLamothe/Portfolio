@@ -1,13 +1,8 @@
 <template>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Climate+Crisis&display=swap" rel="stylesheet">
-    <link href="/css/background.css" rel="stylesheet">
     <Header :currentSection="currentSection" :language="languageValue" @changeLanguage="(l) => languageValue = l"></Header>
     <div ref="landingSection">
         <Landing :language="languageValue"></Landing>
     </div>
-    <Activities :language="languageValue"></Activities>
     <div ref="parcoursSection">
         <Parcours :language="languageValue"></Parcours>
     </div>
@@ -19,25 +14,26 @@
     </div>
     <BeyondCode :language="languageValue"></BeyondCode>
     <Contact :language="languageValue"></Contact>
+    <ScrollPipeline :language="languageValue"></ScrollPipeline>
 </template>
 
 <script setup>
-    import {ref, onMounted, onUnmounted} from "vue"
+    import { ref, watch, onMounted, onUnmounted } from "vue"
 
     import Header from "./components/Header.vue"
     import Landing from "./components/Landing.vue"
-    import Activities from "./components/Activities.vue"
     import Parcours from "./components/Parcours.vue"
     import Compétences from "./components/Compétences.vue"
     import Projects from "./components/Projects.vue"
     import BeyondCode from "./components/BeyondCode.vue"
     import Contact from "./components/Contact.vue"
-    import AOS from 'aos';
-    import 'aos/dist/aos.css';
+    import ScrollPipeline from "./components/ScrollPipeline.vue"
 
-    const emit = defineEmits(['language'])
-    
     const languageValue = ref("French")
+
+    watch(languageValue, (lang) => {
+        document.documentElement.lang = lang === 'English' ? 'en' : 'fr';
+    }, { immediate: true });
 
     const currentSection = ref('accueil');
     const landingSection = ref(null);
@@ -45,31 +41,28 @@
     const competencesSection = ref(null);
     const projectsSection = ref(null);
 
-    const sections = {
-        'accueil': landingSection,
-        'studyExperiences': parcoursSection,
-        'compétences': competencesSection,
-        'projects': projectsSection
-    };
+    const orderedSections = [
+        { id: 'accueil', elRef: landingSection },
+        { id: 'studyExperiences', elRef: parcoursSection },
+        { id: 'compétences', elRef: competencesSection },
+        { id: 'projects', elRef: projectsSection }
+    ];
 
     const handleScroll = () => {
-        const scrollPosition = window.scrollY + window.innerHeight / 2;
-        for (const sectionId in sections) {
-            const sectionRef = sections[sectionId];
-            if (sectionRef.value) {
-                const sectionTop = sectionRef.value.offsetTop;
-                const sectionHeight = sectionRef.value.offsetHeight;
-                if (scrollPosition >= sectionTop && scrollPosition < sectionTop + sectionHeight) {
-                    currentSection.value = sectionId;
-                    return;
-                }
+        const scrollPosition = window.scrollY + window.innerHeight * 0.42;
+        let activeId = orderedSections[0].id;
+        for (const section of orderedSections) {
+            const el = section.elRef.value;
+            if (el && scrollPosition >= el.offsetTop) {
+                activeId = section.id;
             }
         }
+        currentSection.value = activeId;
     };
 
     onMounted(() => {
-        AOS.init();
-        window.addEventListener('scroll', handleScroll);
+        handleScroll();
+        window.addEventListener('scroll', handleScroll, { passive: true });
     });
 
     onUnmounted(() => {
