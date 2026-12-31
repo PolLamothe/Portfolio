@@ -53,7 +53,11 @@
                         class="proofLink"
                     >
                         <span>{{ link.label }}</span>
-                        <span class="proofArrow" aria-hidden="true">{{ getProofArrow(link) }}</span>
+                        <svg class="proofArrow" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                                <path v-if="getProofDirection(link) === 'ext'" d="M3 9L9 3M4 3h5v5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+                                <path v-else-if="getProofDirection(link) === 'down'" d="M6 2.5v7M3 6.5l3 3 3-3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+                                <path v-else d="M6 9.5v-7M3 5.5l3-3 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
                     </a>
                 </div>
             </div>
@@ -118,7 +122,11 @@
                                     class="proofLink"
                                 >
                                     <span>{{ link.label }}</span>
-                                    <span class="proofArrow" aria-hidden="true">{{ getProofArrow(link) }}</span>
+                                    <svg class="proofArrow" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                                <path v-if="getProofDirection(link) === 'ext'" d="M3 9L9 3M4 3h5v5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+                                <path v-else-if="getProofDirection(link) === 'down'" d="M6 2.5v7M3 6.5l3 3 3-3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+                                <path v-else d="M6 9.5v-7M3 5.5l3-3 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
                                 </a>
                             </div>
                         </div>
@@ -149,7 +157,11 @@
                             class="proofLink"
                         >
                             <span>{{ link.label }}</span>
-                            <span class="proofArrow" aria-hidden="true">{{ getProofArrow(link) }}</span>
+                            <svg class="proofArrow" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                                <path v-if="getProofDirection(link) === 'ext'" d="M3 9L9 3M4 3h5v5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+                                <path v-else-if="getProofDirection(link) === 'down'" d="M6 2.5v7M3 6.5l3 3 3-3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+                                <path v-else d="M6 9.5v-7M3 5.5l3-3 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
                         </a>
                     </div>
                 </div>
@@ -221,10 +233,10 @@ const selectSkill = (skill) => {
     selectedSkill.value = skill;
 };
 
-const getProofArrow = (link) => {
-    if (link.external) return '↗';
-    if (link.href === '#projects') return '↓';
-    return '↑';
+const getProofDirection = (link) => {
+    if (link.external) return 'ext';
+    if (link.href === '#projects') return 'down';
+    return 'up';
 };
 
 const activeCategory = computed(() => {
@@ -1084,8 +1096,9 @@ h2 {
 }
 
 .proofArrow {
-    font-size: 13px;
-    line-height: 1;
+    width: 11px;
+    height: 11px;
+    flex-shrink: 0;
 }
 
 @media screen and (max-width: 960px) and (min-width: 861px) {

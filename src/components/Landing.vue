@@ -43,7 +43,9 @@
                             class="socialLink"
                         >
                             <span>{{ link.name }}</span>
-                            <span class="extArrow" aria-hidden="true">↗</span>
+                            <svg class="extArrow" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                                <path d="M3 9L9 3M4 3h5v5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
                         </a>
                     </nav>
                 </div>
@@ -62,7 +64,9 @@
                     <span class="trackStack">{{ track.stack }}</span>
                     <span class="trackProof">
                         <span>{{ track.proof }}</span>
-                        <span class="trackArrow" aria-hidden="true">↓</span>
+                        <svg class="trackArrow" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                            <path d="M6 2.5v7M3 6.5l3 3 3-3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
                     </span>
                 </a>
             </div>
@@ -429,7 +433,9 @@ const currentTexts = computed(() => texts[props.language] || texts.French);
 }
 
 .extArrow {
-    font-size: 12px;
+    width: 11px;
+    height: 11px;
+    flex-shrink: 0;
     opacity: 0.72;
     transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -506,7 +512,9 @@ const currentTexts = computed(() => texts[props.language] || texts.French);
 }
 
 .trackArrow {
-    display: inline-block;
+    width: 11px;
+    height: 11px;
+    flex-shrink: 0;
     transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 

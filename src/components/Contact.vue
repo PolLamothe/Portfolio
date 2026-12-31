@@ -21,7 +21,9 @@
                     :href="mailtoHref"
                 >
                     <span class="mailAddress">lamothepol@gmail.com</span>
-                    <span class="mailArrow" aria-hidden="true">↗</span>
+                    <svg class="mailArrow" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M6 18L18 6M8 6h10v10" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
                 </a>
 
                 <div class="mailActions">
@@ -50,7 +52,9 @@
                         class="footerLink"
                     >
                         <span>{{ link.name }}</span>
-                        <span class="extArrow" aria-hidden="true">↗</span>
+                        <svg class="extArrow" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                            <path d="M3 9L9 3M4 3h5v5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
                     </a>
                     <a
                         href="./CV.pdf"
@@ -59,7 +63,9 @@
                         class="footerLink"
                     >
                         <span>{{ ui.cvLabel }}</span>
-                        <span class="extArrow" aria-hidden="true">↗</span>
+                        <svg class="extArrow" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                            <path d="M3 9L9 3M4 3h5v5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
                     </a>
                 </nav>
 
@@ -263,7 +269,7 @@ h2 {
 
 .mailDisplay {
     display: inline-flex;
-    align-items: baseline;
+    align-items: center;
     gap: clamp(10px, 1.4vw, 20px);
     max-width: 100%;
     text-decoration: none;
@@ -288,9 +294,8 @@ h2 {
 }
 
 .mailArrow {
-    font-family: "Sansation", sans-serif;
-    font-size: clamp(20px, 2.8vw, 40px);
-    line-height: 1;
+    width: clamp(18px, 2.4vw, 34px);
+    height: clamp(18px, 2.4vw, 34px);
     color: #FF8C6C;
     flex-shrink: 0;
     transition:
@@ -400,8 +405,8 @@ h2 {
 
 .footerLink {
     display: inline-flex;
-    align-items: baseline;
-    gap: 4px;
+    align-items: center;
+    gap: 5px;
     color: rgba(255, 236, 218, 0.78);
     text-decoration: none;
     font-size: var(--text-ui);
@@ -409,7 +414,9 @@ h2 {
 }
 
 .footerLink .extArrow {
-    font-size: 0.85em;
+    width: 11px;
+    height: 11px;
+    flex-shrink: 0;
     color: rgba(255, 140, 108, 0.8);
     transition:
         transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),

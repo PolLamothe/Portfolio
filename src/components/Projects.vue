@@ -83,7 +83,7 @@
                     <p class="leadStack">{{ leadProject.stack.join(' · ') }}</p>
                     <span class="leadCta">
                         <span>{{ leadProject.isLive ? ui.liveCta : ui.repoCta }}</span>
-                        <span class="ctaArrow" aria-hidden="true">↗</span>
+                        <svg class="ctaArrow" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M3 9L9 3M4 3h5v5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
                     </span>
                 </div>
             </a>
@@ -114,7 +114,7 @@
                         <div class="cardFooter">
                             <span class="cardAction" :class="project.isLive ? 'cardAction--live' : 'cardAction--repo'">
                                 <span>{{ project.isLive ? ui.liveCta : ui.repoCta }}</span>
-                                <span class="ctaArrow" aria-hidden="true">↗</span>
+                                <svg class="ctaArrow" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M3 9L9 3M4 3h5v5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
                             </span>
                             <span class="cardDate">{{ formatDate(project.startDate, project.endDate) }}</span>
                         </div>
@@ -148,7 +148,7 @@
                         <div class="cardFooter">
                             <span class="cardAction" :class="project.isLive ? 'cardAction--live' : 'cardAction--repo'">
                                 <span>{{ project.isLive ? ui.liveCta : ui.repoCta }}</span>
-                                <span class="ctaArrow" aria-hidden="true">↗</span>
+                                <svg class="ctaArrow" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M3 9L9 3M4 3h5v5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
                             </span>
                             <span class="cardDate">{{ formatDate(project.startDate, project.endDate) }}</span>
                         </div>
@@ -165,7 +165,7 @@
                 @click="toggleArchive"
             >
                 <span>{{ showArchive ? ui.hideArchive : ui.showArchive(hiddenCount) }}</span>
-                <span class="toggleArrow" :class="{ open: showArchive }" aria-hidden="true">↓</span>
+                <svg class="toggleArrow" :class="{ open: showArchive }" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M6 2.5v7M3 6.5l3 3 3-3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
             </button>
         </div>
     </section>
@@ -1017,9 +1017,9 @@ h2 {
 }
 
 .ctaArrow {
-    display: inline-block;
-    font-size: 13.5px;
-    line-height: 1;
+    width: 11px;
+    height: 11px;
+    flex-shrink: 0;
     transform: translateY(-0.5px);
     transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -1243,9 +1243,9 @@ h2 {
 }
 
 .toggleArrow {
-    display: inline-block;
-    font-size: 14px;
-    line-height: 1;
+    width: 12px;
+    height: 12px;
+    flex-shrink: 0;
     transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
